@@ -24,7 +24,7 @@ header{background:var(--brand);color:#fff;padding:0}
 .brandbar h1{color:var(--brand)}.mhead{border-left:2px solid #d8d8d4;padding-left:20px;display:flex;flex-direction:column;gap:8px}
 .mods{display:flex;flex-wrap:wrap;gap:6px}.mods a{font-size:14px;font-weight:600;padding:6px 12px;border:1px solid var(--brand);border-radius:4px;color:var(--brand);text-decoration:none;min-height:36px;display:inline-flex;align-items:center}.mods a.on{background:var(--brand);color:#fff}.mods a:hover:not(.on){background:#e6e7f3}
 nav a.agr{display:none}body.agr nav a{display:none}body.agr nav a.agr{display:block}
-.mhint{margin-top:-6px}.lk{background:none;border:0;padding:0;min-height:0;font:inherit;font-weight:600;color:var(--bri);text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}.lk:hover{text-decoration-color:currentColor}td .sub{display:block;font-size:13px;color:var(--mut);font-weight:400}#m_fon{align-items:center}.hscroll{overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:auto}.hscroll>.fig{min-width:100%}#m_filt{grid-template-columns:repeat(auto-fill,minmax(135px,1fr));padding:12px 14px;gap:8px 10px}#m_filt .pres button{min-height:32px;padding:4px 10px}#m_ftog{display:none}@media(max-width:600px){#m_ftog{display:inline-block}#m_filt>label{display:none}#m_filt.open>label{display:block}}#m_kpis,#m_kcls{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}#m_kpis b,#m_kcls b{font-size:clamp(20px,2vw,25px)}
+.mhint{margin-top:-6px}.lk{background:none;border:0;padding:0;min-height:0;font:inherit;font-weight:600;color:var(--bri);text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}.lk:hover{text-decoration-color:currentColor}td .sub{display:block;font-size:13px;color:var(--mut);font-weight:400}#m_fon{align-items:center}#m_bmat .bars .r{grid-template-columns:minmax(110px,250px) minmax(0,1fr) auto}.seg{display:inline-flex;border:1px solid var(--bri);border-radius:6px;overflow:hidden}.seg button{border:0;border-radius:0;min-height:40px;padding:8px 18px;background:var(--bg);color:var(--bri);font-weight:700;letter-spacing:.04em}.seg button+button{border-left:1px solid var(--bri)}.seg button.on{background:var(--bri);color:var(--bg)}#v-agregados>.hrow{align-items:center;margin-bottom:12px}#v-agregados>.hrow h2{margin:0}.hscroll{overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:auto}.hscroll>.fig{min-width:100%}#m_filt{grid-template-columns:repeat(auto-fill,minmax(135px,1fr));padding:12px 14px;gap:8px 10px}#m_filt .pres button{min-height:32px;padding:4px 10px}#m_ftog{display:none}@media(max-width:600px){#m_ftog{display:inline-block}#m_filt>label{display:none}#m_filt.open>label{display:block}}#m_kpis,#m_kcls{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}#m_kpis b,#m_kcls b{font-size:clamp(20px,2vw,25px)}
 @media(max-width:600px){.mhead{border-left:0;padding-left:0;flex-basis:100%}}
 header .hrow{padding-top:12px}header .st,header .small.mut{color:#d6d7ee}header .st b{color:#fff}header .dot{background:#9ea2c8}header .dot.on{background:#7fd39b}
 header button{background:#fff;color:var(--brand);border-color:#fff}header button.lnk{background:none;color:#fff}
@@ -112,7 +112,7 @@ td input,td select{font-size:14px;padding:6px 8px;min-height:36px}td input[style
 <body>
 <header><div class="brandbar"><div class="wrap"><img class="logo" src="img/logo.png" alt="Tripoloni Construtora" width="720" height="213"><div class="mhead"><h1 id="htit">CONTROLE DE ABASTECIMENTO TRIPOLONI</h1><div class="mods" role="tablist" aria-label="Escolha o controle"><a href="#lancar" id="mod_abs">Controle de abastecimento</a><a href="#agregados" id="mod_agr">Controle de agregados</a></div></div></div></div><div class="wrap">
   <div class="hrow"><div class="st" id="st"><span class="dot"></span>Conectando ao banco compartilhado…</div><div class="acts" id="authbox"><span class="small mut" id="who"></span><button class="sm" id="b_login" hidden>Entrar com Google</button><button class="sm lnk" id="b_logout" hidden>Sair</button></div></div>
-  <nav id="nav"><a href="#lancar">Lançar</a><a href="#painel">Painel</a><a href="#consumo">Consumo</a><a href="#veiculos">Veículos</a><a href="#responsaveis">Responsáveis</a><a href="#registros">Registros</a><a href="#avisos">Avisos <span class="pill r" id="avn" hidden></span></a><a href="#controle">Controle</a><a href="#frota">Frota e obras</a><a href="#agregados" class="agr">Resumo</a><a href="#ag-val" class="agr">Valores</a><a href="#ag-forn" class="agr">Fornecedores</a><a href="#ag-mat" class="agr">Materiais</a><a href="#ag-dia" class="agr">Por dia</a><a href="#ag-mes" class="agr">Por mês</a><a href="#ag-transp" class="agr">Transportadoras</a><a href="#ag-nf" class="agr">Notas fiscais</a><a href="#ag-imp" class="agr">Importar</a><a href="#planilha">Planilha</a></nav>
+  <nav id="nav"><a href="#lancar">Lançar</a><a href="#painel">Painel</a><a href="#consumo">Consumo</a><a href="#veiculos">Veículos</a><a href="#responsaveis">Responsáveis</a><a href="#registros">Registros</a><a href="#avisos">Avisos <span class="pill r" id="avn" hidden></span></a><a href="#controle">Controle</a><a href="#frota">Frota e obras</a><a href="#agregados" class="agr">Resumo</a><a href="#ag-forn" class="agr">Fornecedores</a><a href="#ag-mat" class="agr">Materiais</a><a href="#ag-dia" class="agr">Por dia</a><a href="#ag-mes" class="agr">Por mês</a><a href="#ag-transp" class="agr">Transportadoras</a><a href="#ag-nf" class="agr">Notas fiscais</a><a href="#ag-imp" class="agr">Importar</a><a href="#planilha">Planilha</a></nav>
 </div></header>
 
 <main class="wrap">
@@ -297,20 +297,12 @@ td input,td select{font-size:14px;padding:6px 8px;min-height:36px}td input[style
     <div class="pres" id="m_fon" hidden><span class="small" id="m_fontx"></span><button class="sm lnk" id="m_limpa">Limpar filtros</button></div>
   </div>
 <section id="v-agregados" hidden>
-  <h2 id="mtit">Resumo</h2>
+  <div class="hrow"><h2 id="mtit">Resumo</h2><div class="seg" id="m_modo" role="group" aria-label="Mostrar"><button class="on" data-m="q" aria-pressed="true">QTD</button><button data-m="v" aria-pressed="false">VALOR</button></div></div>
   <div class="kpis" id="m_kpis"></div>
   <div class="sec"><h3>Por classificação</h3><div class="kpis" id="m_kcls" style="margin-bottom:0"></div></div>
-  <div class="sec"><h3>Material recebido por dia (toneladas)</h3><p class="small mut mhint">Role para o lado para ver os dias anteriores.</p><div class="hscroll"><div class="fig"><svg id="m_chart" role="img" aria-label="Toneladas de material recebidas por dia"></svg></div></div></div>
+  <div class="sec"><h3 id="m_chtit">Material recebido por dia (toneladas)</h3><p class="small mut mhint">Role para o lado para ver os dias anteriores.</p><div class="hscroll"><div class="fig"><svg id="m_chart" role="img" aria-label="Toneladas de material recebidas por dia"></svg></div></div></div>
   <div class="sec"><h3>Materiais</h3><div id="m_bmat"></div></div>
   <p class="small mut" id="m_upd"></p>
-</section>
-<section id="v-ag-val" hidden>
-  <h2 id="m_tit_val">Valores</h2>
-  <div class="kpis" id="m_kval"></div>
-  <div class="sec"><h3>Por classificação</h3><div class="kpis" id="m_kvcls" style="margin-bottom:0"></div></div>
-  <div class="sec"><h3>Gasto por mês</h3><div class="fig"><svg id="m_cvmes" role="img" aria-label="Gasto com materiais por mês"></svg></div></div>
-  <div class="sec"><h3>Gasto por dia</h3><p class="small mut mhint">Role para o lado para ver os dias anteriores.</p><div class="hscroll"><div class="fig"><svg id="m_cvdia" role="img" aria-label="Gasto com materiais por dia"></svg></div></div></div>
-  <div class="sec"><h3>Por material</h3><div id="m_bvmat"></div></div>
 </section>
 <section id="v-ag-forn" hidden><h2 id="m_tit_forn">Fornecedores</h2><p class="small mut mhint">Clique no nome para ver as notas fiscais.</p><div class="scroll"><table class="stack" id="m_tforn"></table></div></section>
 <section id="v-ag-mat" hidden><h2 id="m_tit_mat">Materiais</h2><p class="small mut mhint">Nomes diferentes do mesmo material na NF foram juntados; o nome original aparece embaixo. Clique no nome para ver as notas fiscais.</p><div class="scroll"><table class="stack" id="m_tmat"></table></div></section>
@@ -390,7 +382,7 @@ function status(t,on){$('#st').innerHTML='<span class="dot'+(on?' on':'')+'"></s
 const errMsg=e=>e&&e.code==='quota_exceeded'?'O banco atingiu o limite de capacidade. Exporte e remova registros antigos.':e&&(e.code==='invalid_argument'||e.code==='permission-denied')?'Sem permissão para gravar. Entre com Google usando um e-mail autorizado.':'Não foi possível gravar agora. Tente de novo.';
 
 /* ---------- Rotas ---------- */
-const PV=['painel','consumo','veiculos','responsaveis'];const views=['lancar','painel','consumo','veiculos','responsaveis','registros','avisos','controle','frota','planilha','agregados','ag-val','ag-forn','ag-mat','ag-dia','ag-mes','ag-transp','ag-nf','ag-imp'];
+const PV=['painel','consumo','veiculos','responsaveis'];const views=['lancar','painel','consumo','veiculos','responsaveis','registros','avisos','controle','frota','planilha','agregados','ag-forn','ag-mat','ag-dia','ag-mes','ag-transp','ag-nf','ag-imp'];
 function route(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'lancar';const agr=v.startsWith('ag');const mf=$('#m_filt');mf.hidden=!agr||v==='ag-imp';if(!mf.hidden)$('#v-'+v).before(mf);document.body.classList.toggle('agr',agr);$('#mod_abs').classList.toggle('on',!agr);$('#mod_agr').classList.toggle('on',agr);$('#mod_abs').setAttribute('aria-current',agr?'false':'page');$('#mod_agr').setAttribute('aria-current',agr?'page':'false');$('#htit').textContent=agr?'CONTROLE DE AGREGADOS TRIPOLONI':'CONTROLE DE ABASTECIMENTO TRIPOLONI';document.title=$('#htit').textContent;views.forEach(x=>$('#v-'+x).hidden=x!==v);$$('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));const f=$('#filtros');f.hidden=!(PV.includes(v)||v==='registros'||v==='avisos');if(!f.hidden)$('#v-'+v).before(f);render()}
 addEventListener('hashchange',route);
 // Tabela mais larga que a área visível vira cartões (uma linha = um cartão), em vez de ficar cortada.
@@ -779,13 +771,16 @@ function matNome(m){let s=String(m||'').trim();const d=s.match(/^(.+?)\s+-\s+(.+
   let n=norm(s).replace(/\bSEM REVEST(IMENTO)?\b/g,'').replace(/\bMARAVILHA\b/g,'').replace(/(\d)\s*KG\b/g,'$1 KG').replace(/\s+/g,' ').trim();
   if(/^GELO CUBO/.test(n))n=n.replace(/^GELO CUBO\s*/,'GELO CUBO ');return MAT_ALIAS[n]||n||'SEM NOME'}
 const unNome=u=>UN_MAT[norm(u).replace(/ /g,'')]||String(u||'').trim().toLowerCase();
-const CLS=['INSUMOS','USINA DE CONCRETO','CONSUMO COLABORADORES'];
-// Gelo vai para a usina de concreto, exceto o gelo da Estacio, que é consumo dos colaboradores; o resto é insumo.
-function clsOf(mat,f){if(/^GELO\b/.test(mat))return /ESTACIO/.test(norm(f))?'CONSUMO COLABORADORES':'USINA DE CONCRETO';return 'INSUMOS'}
-function matRow(x,obra){const mat=matNome(x.m);return{...x,obra,mat,cls:clsOf(mat,x.f),un:unNome(x.u),mes:(x.d||'').slice(0,7)}}
+const GRP=['INSUMOS','GRAMA','GELO'],DEST=['USINA DE CONCRETO','CONSUMO COLABORADORES'];
+const CLS=['INSUMOS','GRAMA','GELO','GELO – USINA DE CONCRETO','GELO – CONSUMO COLABORADORES'];
+// Grupos: Insumos, Grama e Gelo. O gelo vai para a usina de concreto, exceto o da Estacio, que é consumo dos colaboradores. Gelo em kg (peso do saco no nome).
+function grpOf(mat){return /^GELO\b/.test(mat)?'GELO':/\bGRAMA\b/.test(mat)?'GRAMA':'INSUMOS'}
+function destOf(f){return /ESTACIO/.test(norm(f))?'CONSUMO COLABORADORES':'USINA DE CONCRETO'}
+function matRow(x,obra){const mat=matNome(x.m),grp=grpOf(mat),r={...x,obra,mat,grp,dest:grp==='GELO'?destOf(x.f):'',cls:grp,un:unNome(x.u),mes:(x.d||'').slice(0,7)};
+  if(grp==='GELO'){r.cls='GELO – '+r.dest;const kg=mat.match(/(\d+(?:[.,]\d+)?)\s*KG\b/);if(kg&&r.un==='un'){const k=num(kg[1]);r.qo=r.q;r.q=+(r.q*k).toFixed(3);r.un='kg';r.vu=r.q?r.v/r.q:0}}return r}
 function matObras(){return [...new Set([OBRA_PADRAO,'421-LUCAS DO RIO VERDE',...S.obras.filter(o=>o.ativa!==false).map(o=>o.nome)])]}
 function matFiltered(){const de=$('#m_de').value,ate=$('#m_ate').value,ob=$('#m_obra').value,fo=$('#m_forn').value,ma=$('#m_mat').value,q=norm($('#m_q').value);
-  return M.rows.filter(r=>(!de||r.d>=de)&&(!ate||r.d<=ate)&&(!ob||r.obra===ob)&&(!fo||r.f===fo)&&(!ma||r.mat===ma)&&(!$('#m_cls').value||r.cls===$('#m_cls').value)&&(!$('#m_transp').value||trOf(r)===$('#m_transp').value)&&(!q||norm([r.nf,r.p,r.t,r.f,r.m,r.mat].join(' ')).includes(q)))}
+  return M.rows.filter(r=>(!de||r.d>=de)&&(!ate||r.d<=ate)&&(!ob||r.obra===ob)&&(!fo||r.f===fo)&&(!ma||r.mat===ma)&&(!$('#m_cls').value||r.cls===$('#m_cls').value||r.grp===$('#m_cls').value)&&(!$('#m_transp').value||trOf(r)===$('#m_transp').value)&&(!q||norm([r.nf,r.p,r.t,r.f,r.m,r.mat].join(' ')).includes(q)))}
 function mPreset(p){M.preset=p;const d=new Date();let de='';if(p==='mes')de=iso(new Date(d.getFullYear(),d.getMonth(),1));else if(p==='30'){d.setDate(d.getDate()-29);de=iso(d)}else if(p==='90'){d.setDate(d.getDate()-89);de=iso(d)}else if(p==='ano')de=d.getFullYear()+'-01-01';$('#m_de').value=de;$('#m_ate').value=p==='tudo'?'':today();$$('#m_pres button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));M.show=200;renderMat()}
 $$('#m_pres button').forEach(b=>b.onclick=()=>mPreset(b.dataset.p));
 ['m_de','m_ate','m_obra','m_forn','m_cls','m_mat','m_transp'].forEach(id=>$('#'+id).onchange=()=>{if(id==='m_de'||id==='m_ate')$$('#m_pres button').forEach(b=>b.classList.remove('on'));M.show=200;renderMat()});
@@ -806,11 +801,19 @@ const qStr=un=>Object.entries(un||{}).filter(([u,q])=>q).sort((a,b)=>(b[0]==='t'
 function dayData(L,k){return agg(k==='q'?L.filter(r=>r.un==='t'):L,r=>r.d).sort((a,b)=>a.k.localeCompare(b.k)).map(o=>({k:o.k,v:k==='q'?o.t:o.v,lbl:o.k.slice(8,10)+'/'+o.k.slice(5,7)}))}
 // Gráfico por dia: largura fixa por barra (todas com o valor escrito) e rolagem para o lado, começando nos dias mais recentes.
 function drawScroll(id,data,un){const svg=$(id),fig=svg.parentElement,box=fig.parentElement;fig.style.width=Math.max(box.clientWidth,(data.length*(un?80:104))+70)+'px';drawSvg(svg,data,un,true);requestAnimationFrame(()=>box.scrollLeft=box.scrollWidth)}
-// Materiais agrupados por classificação e unidade: k='q' mostra quantidade, k='v' mostra R$; a % é dentro da mesma unidade (quantidade) ou do total (valor).
-function matGroups(L,k){const val=L.reduce((a,r)=>a+(r.v||0),0);const out=CLS.map(c=>{const Lc=L.filter(r=>r.cls===c);if(!Lc.length)return '';const tc=Lc.reduce((a,r)=>a+(r.v||0),0),un={};Lc.forEach(r=>un[r.un]=(un[r.un]||0)+(r.q||0));
-    const units=Object.keys(un).sort((a,b)=>(b==='t')-(a==='t'));let h='<h4 style="margin:18px 0 4px">'+esc(c)+' <span class="mut small">'+(k==='q'?qStr(un):brl(tc)+' · '+pct(tc,val))+'</span></h4>';
-    if(k==='v'){const G=agg(Lc,r=>r.mat+'|'+r.un).sort((a,b)=>b.v-a.v);return h+barsH(G.map(o=>{const [m,u]=o.k.split('|');return [m,o.v,pct(o.v,val)+' · '+brl(o.q?o.v/o.q:0)+'/'+u]}),brl)}
-    return h+units.map(u=>{const G=agg(Lc.filter(r=>r.un===u),r=>r.mat).sort((a,b)=>b.q-a.q),tu=L.filter(r=>r.un===u).reduce((a,r)=>a+(r.q||0),0);return barsH(G.map(o=>[o.k,o.q,pct(o.q,tu)+' · '+nf0.format(o.n)+(o.n===1?' carga':' cargas')]),q=>qf(q,u))}).join('')}).join('');return out||'<div class="empty">Sem dados no filtro.</div>'}
+// Materiais por grupo (Insumos, Grama, Gelo). k='q' quantidade, k='v' R$. No gelo, primeiro quanto foi para cada destino.
+function grpHead(Lc,k,val){const tv=Lc.reduce((a,r)=>a+(r.v||0),0),un={};Lc.forEach(r=>un[r.un]=(un[r.un]||0)+(r.q||0));return k==='q'?qStr(un):brl(tv)+' · '+pct(tv,val)}
+const dShort=d=>d?' · '+(d==='USINA DE CONCRETO'?'usina':'colaboradores'):'';
+const ncg=n=>nf0.format(n)+(n===1?' carga':' cargas');
+function matGroups(L,k){const val=L.reduce((a,r)=>a+(r.v||0),0);const out=GRP.map(g=>{const Lc=L.filter(r=>r.grp===g);if(!Lc.length)return '';
+    let h='<h4 style="margin:22px 0 4px">'+esc(g)+' <span class="mut small">'+grpHead(Lc,k,val)+'</span></h4>';
+    if(g==='GELO'){const tq=Lc.reduce((a,r)=>a+(r.q||0),0),tv=Lc.reduce((a,r)=>a+(r.v||0),0),u=Lc[0].un;
+      const D=DEST.map(d=>{const Ld=Lc.filter(r=>r.dest===d);return {d,n:Ld.length,q:Ld.reduce((a,r)=>a+(r.q||0),0),v:Ld.reduce((a,r)=>a+(r.v||0),0)}}).filter(o=>o.n);
+      h+='<p class="small mut" style="margin:2px 0 0">Para onde foi o gelo</p>'+barsH(D.map(o=>k==='q'?[o.d,o.q,pct(o.q,tq)+' do gelo · '+ncg(o.n)]:[o.d,o.v,pct(o.v,tv)+' do gelo · '+brl(o.q?o.v/o.q:0)+'/'+u]),k==='q'?(q=>qf(q,u)):brl);
+      h+='<p class="small mut" style="margin:12px 0 0">Por produto</p>'}
+    if(k==='v'){const G=agg(Lc,r=>r.mat+'|'+r.un+'|'+(r.dest||'')).sort((a,b)=>b.v-a.v);return h+barsH(G.map(o=>{const [m,u,d]=o.k.split('|');return [m+dShort(d),o.v,pct(o.v,val)+' · '+brl(o.q?o.v/o.q:0)+'/'+u]}),brl)}
+    const units=[...new Set(Lc.map(r=>r.un))].sort((a,b)=>(b==='t')-(a==='t'));
+    return h+units.map(u=>{const Lu=Lc.filter(r=>r.un===u),G=agg(Lu,r=>r.mat+'|'+(r.dest||'')).sort((a,b)=>b.q-a.q),tu=Lu.reduce((a,r)=>a+(r.q||0),0);return barsH(G.map(o=>{const [m,d]=o.k.split('|');return [m+dShort(d),o.q,pct(o.q,tu)+' · '+ncg(o.n)]}),q=>qf(q,u))}).join('')}).join('');return out||'<div class="empty">Sem dados no filtro.</div>'}
 function barsH(rows,fmt){const d=document.createElement('div');d.className='bars';d.id='tmpb';document.body.append(d);bars('#tmpb',rows,fmt);d.remove();d.removeAttribute('id');return d.outerHTML}
 function renderMat(){const v=location.hash.slice(1)||'agregados';
   fillSel('m_obra',M.rows.map(r=>r.obra),'Todas as obras');fillSel('m_forn',M.rows.map(r=>r.f),'Todos os fornecedores');fillSel('m_mat',M.rows.map(r=>r.mat),'Todos os materiais');{const el=$('#m_cls'),cur=el.value;el.innerHTML='<option value="">Todas</option>'+CLS.map(c=>'<option>'+c+'</option>').join('');el.value=cur}fillSel('m_transp',M.rows.map(trOf),'Todas as transportadoras');
@@ -821,18 +824,14 @@ function renderMat(){const v=location.hash.slice(1)||'agregados';
   const val=L.reduce((a,r)=>a+(r.v||0),0),T=agg(L,()=>'*')[0]||{t:0,vt:0,nf:new Set(),f:new Set()};
   const per=L.length?br(L[L.length-1].d)+' a '+br(L[0].d):'sem dados no filtro';
   if(!M.rows.length){const msg='<div class="empty">Nenhum agregado importado ainda.'+(S.canW===true?' Use a aba <b>Importar</b>.':'')+'</div>';$('#m_kpis').innerHTML='<div style="grid-column:1/-1;border:0;padding:0;background:none">'+msg+'</div>'}
-  if(v==='agregados'){$('#mtit').textContent='Resumo · '+per;const ND=new Set(L.map(r=>r.d)).size;
-    if(M.rows.length)$('#m_kpis').innerHTML=[[nf0.format(T.t)+' t','Toneladas recebidas'],[nf0.format(L.length),'Cargas'],[nf0.format(T.nf.size),'Notas fiscais'],[nf0.format(ND),'Dias com entrega'],[ND?nf0.format(T.t/ND)+' t':'–','Média por dia']].map(([b,s])=>'<div><b>'+b+'</b><span>'+s+'</span></div>').join('');
-    const GC=agg(L,r=>r.cls);$('#m_kcls').innerHTML=CLS.map(c=>{const o=GC.find(x=>x.k===c)||{n:0,un:{}};return '<div><b>'+(qStr(o.un)||'–')+'</b><span>'+lk('m_cls',c,c)+' · '+nf0.format(o.n)+' cargas · '+pct(o.n,L.length)+' das cargas</span></div>'}).join('');
-    M.chart=dayData(L,'q');drawScroll('#m_chart',M.chart,'t');
-    $('#m_bmat').innerHTML=matGroups(L,'q');
+  if(v==='agregados'){const k=M.modo||'q';$('#mtit').textContent='Resumo · '+per;const ND=new Set(L.map(r=>r.d)).size;$$('#m_modo button').forEach(b=>{b.classList.toggle('on',b.dataset.m===k);b.setAttribute('aria-pressed',b.dataset.m===k)});
+    if(M.rows.length)$('#m_kpis').innerHTML=(k==='q'?[[nf0.format(T.t)+' t','Toneladas recebidas'],[nf0.format(L.length),'Cargas'],[nf0.format(T.nf.size),'Notas fiscais'],[nf0.format(ND),'Dias com entrega'],[ND?nf0.format(T.t/ND)+' t':'–','Média por dia']]:[[brl(val),'Valor total'],[T.t?brl(T.vt/T.t):'–','Preço médio por tonelada'],[L.length?brl(val/L.length):'–','Valor médio por carga'],[ND?brl(val/ND):'–','Média por dia']]).map(([b,s])=>'<div><b>'+b+'</b><span>'+s+'</span></div>').join('');
+    $('#m_kcls').innerHTML=GRP.map(g=>{const Lc=L.filter(r=>r.grp===g),n=Lc.length;let s2=lk('m_cls',g,g)+' · '+(k==='q'?ncg(n):pct(Lc.reduce((a,r)=>a+(r.v||0),0),val)+' do total');
+      if(g==='GELO'&&n){const tq=Lc.reduce((a,r)=>a+(r.q||0),0),tv=Lc.reduce((a,r)=>a+(r.v||0),0);s2+='<br>'+DEST.map(d=>{const Ld=Lc.filter(r=>r.dest===d),q=Ld.reduce((a,r)=>a+(r.q||0),0),v2=Ld.reduce((a,r)=>a+(r.v||0),0);return lk('m_cls','GELO – '+d,d==='USINA DE CONCRETO'?'Usina':'Colaboradores')+': '+(k==='q'?nf0.format(q)+' kg ('+pct(q,tq)+')':brl(v2)+' ('+pct(v2,tv)+')')}).join(' · ')}
+      return '<div><b>'+(n?(k==='q'?grpHead(Lc,k,val):brl(Lc.reduce((a,r)=>a+(r.v||0),0))):'–')+'</b><span>'+s2+'</span></div>'}).join('');
+    $('#m_chtit').textContent=k==='q'?'Material recebido por dia (toneladas)':'Gasto por dia (R$)';M.chart=dayData(L,k);drawScroll('#m_chart',M.chart,k==='q'?'t':undefined);
+    $('#m_bmat').innerHTML=matGroups(L,k);
     const up=(M.docs||[]).map(d=>d.atualizadoEm||0).sort().pop();$('#m_upd').textContent=up?'Última importação: '+new Date(up).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})+(L.length?' · última NF de '+br(L[0].d):''):''}
-  else if(v==='ag-val'){$('#m_tit_val').textContent='Valores · '+per;
-    $('#m_kval').innerHTML=[[brl(val),'Valor total'],[T.t?brl(T.vt/T.t):'–','Preço médio por tonelada'],[L.length?brl(val/L.length):'–','Valor médio por carga'],[nf0.format(T.nf.size),'Notas fiscais']].map(([b,s])=>'<div><b>'+b+'</b><span>'+s+'</span></div>').join('');
-    const GC=agg(L,r=>r.cls);$('#m_kvcls').innerHTML=CLS.map(c=>{const o=GC.find(x=>x.k===c)||{v:0,n:0};return '<div><b>'+brl(o.v)+'</b><span>'+lk('m_cls',c,c)+' · '+pct(o.v,val)+'</span></div>'}).join('');
-    M.cvmes=agg(L,r=>r.mes).sort((a,b)=>a.k.localeCompare(b.k)).map(o=>({k:o.k,v:o.v,lbl:mesL(o.k)}));drawSvg($('#m_cvmes'),M.cvmes);
-    M.cvdia=dayData(L,'v');drawScroll('#m_cvdia',M.cvdia);
-    $('#m_bvmat').innerHTML=matGroups(L,'v')}
   else if(v==='ag-forn'){const G=agg(L,r=>r.f).sort((a,b)=>b.v-a.v);$('#m_tit_forn').textContent=G.length+' fornecedores · '+brl(val);
     $('#m_tforn').innerHTML=G.length?'<thead><tr><th>Fornecedor</th><th class="n">Valor</th><th class="n">% do total</th><th class="n">Toneladas</th><th class="n">Preço médio/t</th><th class="n">NFs</th><th class="n">Cargas</th><th>Materiais</th><th>Período</th></tr></thead><tbody>'+G.map(o=>'<tr><td>'+lk('m_forn',o.k,o.k)+sub('CNPJ '+esc(fmtCnpj(o.c)))+'</td><td class="n">'+brl(o.v)+'</td><td class="n">'+pct(o.v,val)+'</td><td class="n">'+ton(o)+'</td><td class="n">'+pmt(o)+'</td><td class="n">'+nf0.format(o.nf.size)+'</td><td class="n">'+nf0.format(o.n)+'</td><td class="small">'+esc([...o.m].join(', '))+'</td><td class="nw small">'+br(o.d0)+'<br>'+br(o.d1)+'</td></tr>').join('')+'</tbody>':emptyT}
   else if(v==='ag-mat'){const G=agg(L,r=>r.mat+'|'+r.un).sort((a,b)=>b.v-a.v);$('#m_tit_mat').textContent=G.length+' materiais · '+brl(val);
@@ -849,8 +848,9 @@ function renderMat(){const v=location.hash.slice(1)||'agregados';
     $('#m_tnf').innerHTML=vis.length?'<thead><tr><th>Data</th><th>NF</th><th>Fornecedor</th><th>Material</th><th>Classificação</th><th class="n">Quantidade</th><th class="n">Valor unit.</th><th class="n">Valor</th><th>Placa</th><th>Transportadora</th><th>Obra</th></tr></thead><tbody>'+vis.map(r=>'<tr><td class="nw">'+br(r.d)+'</td><td class="nw">'+esc(r.nf)+'</td><td>'+esc(r.f)+'</td><td>'+esc(r.mat)+'</td><td class="small">'+esc(r.cls)+'</td><td class="n">'+qf(r.q||0,r.un)+'</td><td class="n">'+brl(r.vu)+'</td><td class="n">'+brl(r.v)+'</td><td class="nw">'+esc(r.p)+'</td><td class="small">'+esc(r.t||'–')+'</td><td class="small">'+esc(r.obra)+'</td></tr>').join('')+'</tbody>':emptyT}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mfil]');if(!b)return;$('#'+b.dataset.mfil).value=b.dataset.val;M.show=200;location.hash='ag-nf';renderMat()});
 $('#m_ftog').onclick=()=>{const o=$('#m_filt').classList.toggle('open');$('#m_ftog').setAttribute('aria-expanded',o);$('#m_ftog').textContent=o?'Esconder filtros':'Mais filtros'};
+$$('#m_modo button').forEach(b=>b.onclick=()=>{M.modo=b.dataset.m;renderMat()});
 $('#m_limpa').onclick=()=>{['m_obra','m_forn','m_cls','m_mat','m_transp','m_q'].forEach(id=>$('#'+id).value='');M.show=200;renderMat()};
-[['#m_cmes','cmes'],['#m_cvmes','cvmes']].forEach(([id,k])=>new ResizeObserver(()=>drawSvg($(id),M[k]||[])).observe($(id)));
+[['#m_cmes','cmes']].forEach(([id,k])=>new ResizeObserver(()=>drawSvg($(id),M[k]||[])).observe($(id)));
 
 const fmtCnpj=c=>{const d=String(c||'').replace(/\D/g,'');return d.length===14?d.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/,'$1.$2.$3/$4-$5'):String(c||'')};
 function subMat(){S.db.collection('planilha').where('tipo','==','materiais').onSnapshot(s=>{const out=[];s.docs.forEach(d=>{const x=d.data();try{JSON.parse(x.json||'[]').forEach(r=>out.push(matRow(r,x.obra)))}catch(e){}});M.rows=out;M.docs=s.docs.map(d=>({id:d.id,...d.data(),json:undefined}));if(location.hash.startsWith('#ag'))renderMat()},()=>{})}

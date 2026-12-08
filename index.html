@@ -4,27 +4,34 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CONTROLE DE ABASTECIMENTO TRIPOLONI</title>
+<link rel="icon" type="image/png" href="img/favicon.png"><link rel="apple-touch-icon" href="img/apple-touch-icon.png"><meta name="theme-color" content="#292c79">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: canteiro de obras, prático e exato; ferramenta de trabalho que abre pronta para lançar.
    IDEA: o boletim de abastecimento da obra: uma ficha de campo à esquerda, a conferência ao lado.
    PICTURE: o próprio formulário + a conferência ao vivo (total, km rodados, consumo).
-   COLOUR and TYPE: branco, preto, planos de concreto #d8d8d4, amarelo de segurança só no botão principal; Hanken Grotesk.
+   COLOUR and TYPE: identidade Tripoloni: azul-marinho #292c79 do logo (cabeçalho, botão principal, destaques) e grafite #1b1b1b do nome; branco e cinzas de concreto ao fundo; Hanken Grotesk.
    LAYOUT: título discreto no canto, abas em linha, conteúdo até 1240px, colunas que viram pilha abaixo de 860px. */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#141413,#ecebe6);--mut:light-dark(#5d5d58,#a8a7a0);--con:light-dark(#d8d8d4,#2c2c2a);--con2:light-dark(#efefec,#232322);--line:light-dark(#c4c4bf,#3d3d3a);--yel:#ffe600;--red:light-dark(#b3261e,#ff8a80);--ok:light-dark(#1d6b3a,#7fd39b)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#141413,#ecebe6);--mut:light-dark(#5d5d58,#a8a7a0);--con:light-dark(#d8d8d4,#2c2c2a);--con2:light-dark(#efefec,#232322);--line:light-dark(#c4c4bf,#3d3d3a);--yel:#ffe600;--brand:#292c79;--brand2:#1f2260;--bri:light-dark(#292c79,#9ea2f0);--brtint:light-dark(#e6e7f3,#262842);--red:light-dark(#b3261e,#ff8a80);--ok:light-dark(#1d6b3a,#7fd39b)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
 .wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
-header{background:var(--con);padding:22px 0 0}
+header{background:var(--brand);color:#fff;padding:0}
+.brandbar{background:#fff;color:#141413;border-bottom:4px solid var(--brand)}.brandbar .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;padding-block:14px}
+.logo{display:block;height:clamp(40px,6vw,58px);width:auto;flex:none}
+.brandbar h1{color:var(--brand);border-left:2px solid #d8d8d4;padding-left:20px}
+@media(max-width:600px){.brandbar h1{border-left:0;padding-left:0;flex-basis:100%}}
+header .hrow{padding-top:12px}header .st,header .small.mut{color:#d6d7ee}header .st b{color:#fff}header .dot{background:#9ea2c8}header .dot.on{background:#7fd39b}
+header button{background:#fff;color:var(--brand);border-color:#fff}header button.lnk{background:none;color:#fff}
 .hrow{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;justify-content:space-between}
-h1{font-size:clamp(26px,4vw,36px);line-height:1.05;margin:0;font-weight:600;text-wrap:balance}
+h1{font-size:clamp(20px,2.6vw,28px);letter-spacing:.01em;line-height:1.05;margin:0;font-weight:600;text-wrap:balance}
 .st{font-size:14px;color:var(--mut)}.st b{color:var(--ink);font-weight:600}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--mut);margin-right:6px}.dot.on{background:var(--ok)}
-nav{display:flex;flex-wrap:wrap;gap:2px;margin-top:18px}
-nav a{flex:none;padding:12px 16px;color:var(--ink);text-decoration:none;font-weight:500;border-bottom:4px solid transparent}
-nav a.on{background:var(--bg);border-bottom-color:var(--ink)}
+nav{display:flex;flex-wrap:wrap;gap:2px;margin-top:12px}
+nav a{flex:none;padding:12px 16px;color:#fff;text-decoration:none;font-weight:500;border-bottom:4px solid transparent}
+nav a:hover{background:var(--brand2)}nav a.on{background:var(--bg);color:var(--bri);border-bottom-color:var(--bri)}
 @media(max-width:600px){nav a{padding:10px 11px;font-size:15px}}
 main{padding:26px 0 60px}
 h2{font-size:24px;line-height:1.15;margin:0 0 14px;font-weight:600}
@@ -38,10 +45,10 @@ label{display:block;font-size:14px;color:var(--mut)}
 label .req{color:var(--red)}
 input,select,textarea{display:block;width:100%;margin-top:4px;font:16px "Hanken Grotesk",system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:10px 11px;min-height:44px}
 textarea{min-height:70px;resize:vertical}
-input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:3px solid light-dark(#141413,#ffe600);outline-offset:1px}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:3px solid light-dark(#292c79,#9ea2f0);outline-offset:1px}
 .chk{display:flex;gap:10px;align-items:center;min-height:44px;color:var(--ink)}.chk input{width:22px;min-height:22px;margin:0}
 button,.btn{font:600 15px "Hanken Grotesk",system-ui,sans-serif;min-height:44px;padding:10px 18px;border-radius:4px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
-button.pri{background:var(--yel);color:#141413;border-color:#141413;font-size:16px;padding:12px 26px}
+button.pri{background:var(--brand);color:#fff;border-color:var(--brand);font-size:16px;padding:12px 26px}
 button.sm{min-height:36px;padding:6px 12px;font-size:14px}
 button.lnk{border:0;background:none;text-decoration:underline;padding:6px 4px;min-height:36px}
 button:disabled{opacity:.45;cursor:not-allowed}
@@ -50,16 +57,16 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .big{font-size:clamp(30px,5vw,44px);font-weight:600;line-height:1.05;white-space:nowrap}
 .kv{display:grid;grid-template-columns:auto auto;gap:6px 14px;margin:14px 0 0;font-size:15px}.kv dt{color:var(--mut)}.kv dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .warn{color:var(--red);font-weight:500}.mut{color:var(--mut)}.small{font-size:14px}
-.edit{background:var(--yel);color:#141413;padding:10px 14px;border-radius:4px;margin-bottom:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.edit{background:var(--brtint);color:var(--ink);border-left:4px solid var(--bri);padding:10px 14px;border-radius:4px;margin-bottom:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .ro{border:1px solid var(--red);color:var(--red);padding:10px 14px;border-radius:4px;margin-bottom:16px}
 .filt{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px 12px;padding:16px;background:var(--con2);border-radius:6px;margin-bottom:22px}
 .pres{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
-.pres button.on{background:var(--ink);color:var(--bg)}
+.pres button.on{background:var(--bri);border-color:var(--bri);color:var(--bg)}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:30px}
-.kpis div{padding:14px 16px;background:var(--con2);border-top:3px solid var(--ink);border-radius:0 0 6px 6px}.kpis div:first-child{border-top-color:var(--yel)}.kpis b{display:block;font-size:clamp(22px,2.6vw,28px);overflow-wrap:anywhere;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}.kpis span{font-size:14px;color:var(--mut)}
+.kpis div{padding:14px 16px;background:var(--con2);border-top:3px solid var(--ink);border-radius:0 0 6px 6px}.kpis div:first-child{border-top-color:var(--bri)}.kpis b{display:block;font-size:clamp(22px,2.6vw,28px);overflow-wrap:anywhere;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}.kpis span{font-size:14px;color:var(--mut)}
 .fig{position:relative;min-height:280px;margin-bottom:28px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
 .bars .r{display:grid;grid-template-columns:minmax(90px,170px) minmax(0,1fr) auto;gap:10px;align-items:center;padding:5px 0;font-size:15px}
-.bars .t{height:14px;background:var(--con)}.bars .t i{display:block;height:100%;background:var(--ink)}
+.bars .t{height:14px;background:var(--con)}.bars .t i{display:block;height:100%;background:var(--bri)}
 .bars .n{white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
 .bars .l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-width:600px){.bars .n .small{display:block}}
@@ -74,7 +81,7 @@ tr.alert td:first-child{box-shadow:inset 4px 0 var(--red);padding-left:8px}
 .pill.r{background:var(--red);color:var(--bg)}
 body.rdo [data-hist],body.rdo [data-km],body.rdo #pf_open,body.rdo [data-ed],body.rdo [data-del],body.rdo [data-ign],body.rdo [data-fix],body.rdo #plfix,body.rdo [data-ve],body.rdo [data-vd],body.rdo [data-oe],body.rdo [data-od]{display:none!important}
 .thumb{width:44px;height:44px;object-fit:cover;border-radius:3px;display:block}
-.prog{height:10px;background:var(--con);margin:10px 0}.prog i{display:block;height:100%;width:0;background:var(--ink);transition:width .2s}
+.prog{height:10px;background:var(--con);margin:10px 0}.prog i{display:block;height:100%;width:0;background:var(--bri);transition:width .2s}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 12px 10px 18px;border-radius:6px;display:flex;gap:12px;align-items:center;z-index:9;max-width:calc(100vw - 24px)}
 .toast button{border-color:var(--bg);color:var(--bg);background:transparent;min-height:36px;padding:4px 12px}
 .toast[hidden]{display:none}
@@ -85,7 +92,7 @@ body.rdo [data-hist],body.rdo [data-km],body.rdo #pf_open,body.rdo [data-ed],bod
 details{margin-top:10px}summary{cursor:pointer;font-weight:500;min-height:36px}
 pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
 [hidden]{display:none!important}
-@media (prefers-reduced-motion:no-preference){.card.flash{animation:fl .6s}@keyframes fl{from{box-shadow:0 0 0 4px var(--yel)}to{box-shadow:0 0 0 0 transparent}}}
+@media (prefers-reduced-motion:no-preference){.card.flash{animation:fl .6s}@keyframes fl{from{box-shadow:0 0 0 4px var(--bri)}to{box-shadow:0 0 0 0 transparent}}}
 /* Tabelas: cabem na largura; se ainda não couberem, o script põe a classe .cards e cada linha vira um cartão (nada fica cortado). */
 th{white-space:normal;vertical-align:bottom}th,td{padding-right:7px}th.n{white-space:normal}td.n .small,td.n .warn{white-space:normal}td.nw:has(.pill),td.nw:has(>button),td:has(>button){white-space:normal}td>button.sm{margin:2px 0}
 td input,td select{font-size:14px;padding:6px 8px;min-height:36px}td input[style*="min-width"]{min-width:9em!important}
@@ -100,8 +107,8 @@ td input,td select{font-size:14px;padding:6px 8px;min-height:36px}td input[style
 <script src="config.js"></script>
 </head>
 <body>
-<header><div class="wrap">
-  <div class="hrow"><h1>CONTROLE DE ABASTECIMENTO TRIPOLONI</h1><div class="st" id="st"><span class="dot"></span>Conectando ao banco compartilhado…</div><div class="acts" id="authbox"><span class="small mut" id="who"></span><button class="sm" id="b_login" hidden>Entrar com Google</button><button class="sm lnk" id="b_logout" hidden>Sair</button></div></div>
+<header><div class="brandbar"><div class="wrap"><img class="logo" src="img/logo.png" alt="Tripoloni Construtora" width="720" height="213"><h1>CONTROLE DE ABASTECIMENTO TRIPOLONI</h1></div></div><div class="wrap">
+  <div class="hrow"><div class="st" id="st"><span class="dot"></span>Conectando ao banco compartilhado…</div><div class="acts" id="authbox"><span class="small mut" id="who"></span><button class="sm" id="b_login" hidden>Entrar com Google</button><button class="sm lnk" id="b_logout" hidden>Sair</button></div></div>
   <nav id="nav"><a href="#lancar">Lançar</a><a href="#painel">Painel</a><a href="#consumo">Consumo</a><a href="#veiculos">Veículos</a><a href="#responsaveis">Responsáveis</a><a href="#registros">Registros</a><a href="#avisos">Avisos <span class="pill r" id="avn" hidden></span></a><a href="#controle">Controle</a><a href="#frota">Frota e obras</a><a href="#planilha">Planilha</a></nav>
 </div></header>
 
@@ -433,7 +440,7 @@ function drawC(){const W=chart.clientWidth,H=chart.clientHeight;if(!W)return;if(
   const y=v=>H-pb-(v/mx)*(H-pb-pt);let s='';
   if(W>=520)for(let v=0;v<=mx+1e-9;v+=stp){const yy=y(v);s+='<line x1="'+pl+'" x2="'+W+'" y1="'+yy+'" y2="'+yy+'" stroke="currentColor" opacity=".15"/><text x="'+(pl-8)+'" y="'+(yy+4)+'" text-anchor="end" font-size="12" fill="currentColor" opacity=".7">'+(v>=1000?nf1.format(v/1000).replace(',0','')+' mil':nf0.format(v))+'</text>'}
   const every=Math.ceil(n/Math.max(1,Math.floor((W-pl)/(W<520?44:56))));
-  chartData.forEach((d,i)=>{const x=pl+i*bw0+bw0*.15,w=Math.max(1,bw0*.7),cx=x+w/2;s+='<rect x="'+x+'" y="'+y(d.v)+'" width="'+w+'" height="'+(H-pb-y(d.v))+'" fill="currentColor"><title>'+esc(d.lbl)+': '+esc(brl(d.v))+'</title></rect>';
+  chartData.forEach((d,i)=>{const x=pl+i*bw0+bw0*.15,w=Math.max(1,bw0*.7),cx=x+w/2;s+='<rect x="'+x+'" y="'+y(d.v)+'" width="'+w+'" height="'+(H-pb-y(d.v))+'" style="fill:var(--bri)"><title>'+esc(d.lbl)+': '+esc(brl(d.v))+'</title></rect>';
     const t=fmt(d.v);if(vert){const yy=y(d.v)-6;s+='<text x="'+(cx+4)+'" y="'+yy+'" transform="rotate(-90 '+(cx+4)+' '+yy+')" font-size="12" font-weight="700" fill="#ffe600">'+esc(t)+'</text>'}
     else{const tw=t.length*7.6+14,bx=Math.min(Math.max(cx,tw/2+2),W-tw/2-2),yy=y(d.v)-30;s+='<rect x="'+(bx-tw/2)+'" y="'+yy+'" width="'+tw+'" height="24" rx="4" fill="#ffe600"/><text x="'+bx+'" y="'+(yy+17)+'" text-anchor="middle" font-size="14" font-weight="700" fill="#141413">'+esc(t)+'</text>'}
     if(i%every===0)s+='<text x="'+cx+'" y="'+(H-8)+'" text-anchor="middle" font-size="12" fill="currentColor" opacity=".75">'+esc(d.lbl)+'</text>'});

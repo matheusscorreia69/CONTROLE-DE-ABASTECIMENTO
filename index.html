@@ -22,9 +22,10 @@ header{background:var(--con);padding:22px 0 0}
 h1{font-size:clamp(26px,4vw,36px);line-height:1.05;margin:0;font-weight:600;text-wrap:balance}
 .st{font-size:14px;color:var(--mut)}.st b{color:var(--ink);font-weight:600}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--mut);margin-right:6px}.dot.on{background:var(--ok)}
-nav{display:flex;gap:2px;overflow-x:auto;margin-top:18px}
+nav{display:flex;flex-wrap:wrap;gap:2px;margin-top:18px}
 nav a{flex:none;padding:12px 16px;color:var(--ink);text-decoration:none;font-weight:500;border-bottom:4px solid transparent}
 nav a.on{background:var(--bg);border-bottom-color:var(--ink)}
+@media(max-width:600px){nav a{padding:10px 11px;font-size:15px}}
 main{padding:26px 0 60px}
 h2{font-size:24px;line-height:1.15;margin:0 0 14px;font-weight:600}
 h3{font-size:17px;margin:0 0 10px;font-weight:600}
@@ -61,6 +62,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .bars .t{height:14px;background:var(--con)}.bars .t i{display:block;height:100%;background:var(--ink)}
 .bars .n{white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
 .bars .l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:600px){.bars .n .small{display:block}}
 .sec{margin-bottom:34px}
 table{border-collapse:collapse;width:100%;font-size:15px}
 th{text-align:left;font-weight:600;font-size:14px;color:var(--mut);border-bottom:2px solid var(--ink);padding:8px 10px 8px 0;white-space:nowrap}
@@ -84,7 +86,12 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:500;min-height:36px}
 pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:no-preference){.card.flash{animation:fl .6s}@keyframes fl{from{box-shadow:0 0 0 4px var(--yel)}to{box-shadow:0 0 0 0 transparent}}}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.stack td.n{text-align:start}tr.alert td:first-child{box-shadow:none;padding-left:8em}}
+/* Tabelas: cabem na largura; se ainda não couberem, o script põe a classe .cards e cada linha vira um cartão (nada fica cortado). */
+th{white-space:normal;vertical-align:bottom}th,td{padding-right:7px}th.n{white-space:normal}td.n .small,td.n .warn{white-space:normal}td.nw:has(.pill),td.nw:has(>button),td:has(>button){white-space:normal}td>button.sm{margin:2px 0}
+td input,td select{font-size:14px;padding:6px 8px;min-height:36px}td input[style*="min-width"]{min-width:9em!important}
+@media(max-width:1280px){table{font-size:14px}th{font-size:13px}}
+.stack.cards thead{display:none}.stack.cards tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack.cards td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal}.stack.cards td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack.cards td:empty{display:none}.stack.cards td.n{text-align:start}.stack.cards tr.alert td:first-child{box-shadow:none;padding-left:8em}.stack.cards tr.alert{box-shadow:inset 4px 0 var(--red)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.stack td.n{text-align:start}.stack tr.alert td:first-child{box-shadow:none;padding-left:8em}.stack tr.alert{box-shadow:inset 4px 0 var(--red)}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -337,6 +344,10 @@ const errMsg=e=>e&&e.code==='quota_exceeded'?'O banco atingiu o limite de capaci
 const PV=['painel','consumo','veiculos','responsaveis'];const views=['lancar','painel','consumo','veiculos','responsaveis','registros','avisos','controle','frota','planilha'];
 function route(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'lancar';views.forEach(x=>$('#v-'+x).hidden=x!==v);$$('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));const f=$('#filtros');f.hidden=!(PV.includes(v)||v==='registros'||v==='avisos');if(!f.hidden)$('#v-'+v).before(f);render()}
 addEventListener('hashchange',route);
+// Tabela mais larga que a área visível vira cartões (uma linha = um cartão), em vez de ficar cortada.
+function fitTables(){document.querySelectorAll('table.stack').forEach(t=>{const box=t.parentElement;if(!box||!box.clientWidth)return;t.classList.remove('cards');if(t.scrollWidth>box.clientWidth+1)t.classList.add('cards')})}
+{let q=0;const later=()=>{if(!q)q=requestAnimationFrame(()=>{q=0;fitTables()})};const mo=new MutationObserver(later);document.querySelectorAll('table.stack').forEach(t=>mo.observe(t,{childList:true,subtree:true}));addEventListener('resize',later);addEventListener('hashchange',later);new MutationObserver(later).observe(document.body,{attributes:true,attributeFilter:['class']});later()}
+
 
 /* ---------- Período e assinatura ---------- */
 function setPreset(p){const d=new Date();let de='';if(p==='mes')de=iso(new Date(d.getFullYear(),d.getMonth(),1));else if(p==='30'){d.setDate(d.getDate()-29);de=iso(d)}else if(p==='90'){d.setDate(d.getDate()-89);de=iso(d)}else if(p==='ano')de=d.getFullYear()+'-01-01';$('#p_de').value=de;$('#p_ate').value=p==='tudo'?'':today();$$('#pres button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));try{localStorage.setItem('abs_preset',p)}catch(e){}subscribe()}

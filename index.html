@@ -313,7 +313,7 @@ td input,td select{font-size:14px;padding:6px 8px;min-height:36px}td input[style
 <section id="v-ag-imp" hidden><h2>Importar planilha de agregados</h2>
   <div class="sec" id="m_impbox">
     
-    <p>Envie a <b>Planilha_Geral_Materiais.xlsx</b> (aba <b>MATERIAIS</b>). A obra escolhida vale para todas as linhas do arquivo. Pode importar quantas vezes quiser: para essa obra, cada mês que está no arquivo é substituído pelo que está na planilha, então não duplica e as correções feitas na planilha entram no site. Meses que não estão no arquivo ficam como estão.</p>
+    <p>Envie a <b>Planilha_Geral_Materiais.xlsx</b> (aba <b>MATERIAIS</b>). A rotina das 7h já envia a planilha sozinha (obra 419-SINOP); use esta importação só se quiser atualizar na hora ou para outra obra. A obra escolhida vale para todas as linhas do arquivo. Pode importar quantas vezes quiser: para essa obra, cada mês que está no arquivo é substituído pelo que está na planilha, então não duplica e as correções feitas na planilha entram no site. Meses que não estão no arquivo ficam como estão.</p>
     <div class="fs"><label>Obra destes materiais <span class="req">*</span><select id="m_iobra"></select></label><label>Arquivo .xlsx<input type="file" id="m_imp" accept=".xlsx,.xlsm,.xls"></label></div>
     <div id="m_iinfo" style="margin-top:14px"></div>
   </div>
@@ -879,6 +879,15 @@ async function runMatImport(){if(!mpend||!S.db)return;const ob=up($('#m_iobra').
   const n=ks.reduce((a,m)=>a+mpend.bym[m].length,0);res.innerHTML=fail?'<span class="warn">'+fail+' mês(es) não foram gravados'+(fail===ks.length?': sem permissão ou sem conexão':'')+'. Tente importar de novo.</span>':'<b>Pronto.</b> '+nf0.format(n)+' itens gravados na obra '+esc(ob)+' ('+ks.length+' meses'+(antes?'; substituíram '+nf0.format(antes)+' itens que já estavam no site nesses meses':'')+').';
   $('#m_iobra').disabled=false;$('#m_imp').value='';mpend=null}
 $('#m_xlsx').onclick=()=>loadXL().then(X=>{const L=matFiltered().sort((a,b)=>a.d.localeCompare(b.d));const wb=X.utils.book_new();const ws=X.utils.aoa_to_sheet([['DATA','MÊS','NF','FORNECEDOR','CNPJ','PLACA','TRANSPORTADORA','MATERIAL','CLASSIFICAÇÃO','MATERIAL NA NF','UNIDADE','QTD','VALOR UNITARIO','VALOR','OBRA'],...L.map(r=>[new Date(r.d+'T12:00'),r.mes.slice(5)+'/'+r.mes.slice(0,4),r.nf,r.f,r.c,r.p,r.t,r.mat,r.cls,r.m,r.un,r.q,r.vu,r.v,r.obra])],{cellDates:true,dateNF:'dd/mm/yyyy'});ws['!cols']=[11,9,9,36,16,10,30,22,22,30,8,10,12,13,22].map(w=>({wch:w}));X.utils.book_append_sheet(wb,ws,'MATERIAIS');return save('materiais_'+stamp()+'.xlsx',new Blob([X.write(wb,{type:'array',bookType:'xlsx'})]))}).catch(e=>toast(e.message));
+/* Agregados enviados pela rotina das 7h (postos_site.py) ficam em entrada_mat (só editores leem).
+   Quando um editor abre o site, cada mês novo é copiado para planilha/mat_<obra>_<aaaa-mm>, que todos veem.
+   Uma importação manual mais nova que o envio da rotina não é sobrescrita. */
+async function syncAgregados(){if(M.syncing||!S.db||S.canW!==true)return;M.syncing=true;let n=0;
+  try{const s=await S.db.collection('entrada_mat').limit(200).get();
+    for(const d of s.docs){const x=d.data();if(!x.mes||!x.json||!x.gerado)continue;const ob=up(x.obra||OBRA_PADRAO),ref=S.db.doc('planilha/mat_'+slug(ob)+'_'+x.mes),g=await ref.get(),o=g.exists?g.data():null,ts=Date.parse(x.gerado)||0;
+      if(o&&(o.gerado===x.gerado||(!o.gerado&&(o.atualizadoEm||0)>ts)))continue;
+      await ref.set({tipo:'materiais',obra:ob,mes:x.mes,n:x.n||0,total:x.total||0,json:x.json,arquivo:x.arquivo||'',gerado:x.gerado,atualizadoEm:ts||Date.now(),atualizadoPor:'rotina diária'});n++}
+    if(n)toast('Agregados atualizados pela rotina diária ('+n+' mês'+(n>1?'es':'')+').')}catch(e){}M.syncing=false}
 function renderPlan(){const so=$('#imp_obra'),cur=so.value||(()=>{try{return localStorage.getItem('abs_impobra')||''}catch(e){return ''}})();const L=[...new Set(['419-SINOP','421-LUCAS DO RIO VERDE',...S.obras.filter(o=>o.ativa!==false).map(o=>o.nome)])];so.innerHTML='<option value="">Escolha a obra…</option>'+L.map(o=>'<option>'+esc(o)+'</option>').join('')+'<option value="*">Usar a coluna OBRA da planilha</option>';so.value=cur;$('#e_tudo').disabled=!S.db}
 
 /* ---------- Eventos de filtro ---------- */
@@ -913,7 +922,7 @@ document.addEventListener('click',e=>{const r=e.target.dataset&&e.target.dataset
     if(u){const me=String(u.email).toLowerCase();let L=[];try{const g=await db.doc('acesso/editores').get();L=g.exists?(g.data().emails||[]):[];ok=L.includes(me)}catch(e){}
       if(!ok){try{await db.doc('acesso/editores').set({emails:[...new Set([...L,me])]});ok=true}catch(e){}}
       if(!ok)toast('O e-mail '+u.email+' ainda não tem permissão para editar. Peça ao responsável para incluí-lo.')}
-    setRO(!ok);if(ok){loadEditores();setTimeout(syncEspelho,1500)}});
+    setRO(!ok);if(ok){loadEditores();setTimeout(syncEspelho,1500);setTimeout(syncAgregados,2500)}});
   db.collection('veiculos').limit(2000).onSnapshot(s=>{S.veic=new Map(s.docs.map(d=>[d.id,d.data()]));render()},()=>{});
   db.collection('config').limit(20).onSnapshot(s=>{const g=s.docs.find(d=>d.id==='geral');S.tol=+(g&&g.data().tolConsumo)||20;$$('.tolv').forEach(e=>e.textContent=S.tol);render()},()=>{});
   subMat();

@@ -1159,7 +1159,7 @@ function nfGroups(L,key,mk){const G=new Map();L.forEach(r=>{const k=key(r);let o
    Só o administrador pede (regra do Firestore). O pedido vai para recusa_nf/<cnpj>_<nf>; o painel da automação no computador
    (src/recusa-site.mjs) lê os pedidos, baixa a DANFE no TOTVS e cria o RASCUNHO no Outlook para a Central (nada é enviado sozinho).
    A situação volta por entrada_recusa/<código> e, com o administrador no site, é copiada para cada pedido. */
-const REC={adm:false,ped:new Map(),unsubLoc:null};
+const REC={adm:false,ped:new Map(),unsubLoc:null,visto:0};
 const recId=r=>(r.cnpj||slug(r.f))+'_'+(String(r.nf).replace(/\D/g,'').replace(/^0+(?=\d)/,'')||slug(r.nf));
 const recCls=s=>/enviado|conclu/i.test(s||'')&&!/aguardando/i.test(s||'')?'ok':/erro|não encontr|nao encontr|falh/i.test(s||'')?'er':'';
 const recSit=p=>'<span class="rsit '+recCls(p.situacao)+'">'+esc(p.situacao||'aguardando o painel no computador')+'</span>';
@@ -1167,21 +1167,22 @@ const recPodeCancelar=p=>REC.adm;const recErro=p=>/^erro/i.test(p.situacao||'');
 function subRecusas(){if(!S.db)return;S.db.collection('recusa_nf').limit(500).onSnapshot(s=>{REC.ped=new Map(s.docs.map(d=>[d.id,{id:d.id,...d.data()}]));if(VSEC[location.hash.slice(1)])renderNfp()},()=>{})}
 async function chkAdm(){REC.adm=false;if(REC.unsubLoc){REC.unsubLoc();REC.unsubLoc=null}
   if(S.db&&S.uid){try{await S.db.doc('adm/painel').get();REC.adm=true}catch(e){}}
-  if(REC.adm)REC.unsubLoc=S.db.collection('entrada_recusa').limit(5).onSnapshot(s=>{const x=s.docs.map(d=>d.data()).filter(d=>d.json&&d.gerado).sort((a,b)=>String(b.gerado).localeCompare(String(a.gerado)))[0];if(!x)return;let J={};try{J=JSON.parse(x.json)}catch(e){return}
+  if(REC.adm)REC.unsubLoc=S.db.collection('entrada_recusa').limit(5).onSnapshot(s=>{const x=s.docs.map(d=>d.data()).filter(d=>d.json&&d.gerado).sort((a,b)=>String(b.gerado).localeCompare(String(a.gerado)))[0];if(!x)return;REC.visto=Date.parse(x.gerado)||0;if(VSEC[location.hash.slice(1)])renderRecusas();let J={};try{J=JSON.parse(x.json)}catch(e){return}
     const gx=Date.parse(x.gerado)||0;for(const [id,v] of Object.entries(J||{})){const p=REC.ped.get(id);if(p&&v&&v.situacao&&v.situacao!==p.situacao&&gx>(+p.pedidoEm||0))S.db.doc('recusa_nf/'+id).update({situacao:String(v.situacao).slice(0,300),situacaoEm:Date.now()}).catch(()=>{})}},()=>{});
   if(VSEC[location.hash.slice(1)])renderNfp()}
 async function pedirRecusa(r){if(!REC.adm||!S.db)return;const id=recId(r),L=NFP.rows.filter(x=>recId(x)===id),v=L.reduce((a,x)=>a+x.vt,0);
   if(!await ask('Solicitar a recusa da NF '+r.nf+' de '+r.f+' ('+brl(v)+')? O painel da automação no seu computador baixa a DANFE no TOTVS e cria o rascunho no Outlook para a Central (Kesia e Franciele). Nada é enviado sozinho: você revisa e envia.'))return;
   try{await S.db.doc('recusa_nf/'+id).set({nf:r.nf,cnpj:r.cnpj||'',fornecedor:r.f,data:r.d,valor:+v.toFixed(2),materiais:[...new Set(L.map(x=>x.m))].join(', ').slice(0,300),pedidoPor:S.uid||'',pedidoEm:Date.now(),situacao:'aguardando o painel no computador',situacaoEm:Date.now()});
-    toast('Recusa da NF '+r.nf+' solicitada. O painel no computador cria o rascunho em até 2 minutos.')}catch(e){toast(errMsg(e))}}
+    toast('Recusa da NF '+r.nf+' solicitada. Com o painel aberto no computador, ele começa em até 30 segundos.')}catch(e){toast(errMsg(e))}}
 async function refazerRecusa(id){const p=REC.ped.get(id);if(!p||!REC.adm)return;try{const t=Date.now();await S.db.doc('recusa_nf/'+id).update({pedidoEm:t,situacao:'aguardando o painel no computador',situacaoEm:t});toast('Pedido da NF '+p.nf+' enviado de novo ao painel.')}catch(e){toast(errMsg(e))}}
 async function cancelarRecusa(id){const p=REC.ped.get(id);if(!p||!recPodeCancelar(p))return;if(!await ask('Cancelar o pedido de recusa da NF '+p.nf+' de '+p.fornecedor+'? Ele sai da lista do site. Se o rascunho já foi criado no Outlook, apague-o lá também.'))return;
   try{await S.db.doc('recusa_nf/'+id).delete();toast('Pedido de recusa cancelado.')}catch(e){toast(errMsg(e))}}
+function recVisto(){if(!REC.visto)return '<b>O painel do computador ainda não verificou os pedidos.</b> Abra (ou reabra) o painel da automação.';const m=(Date.now()-REC.visto)/6e4,h=new Date(REC.visto).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});return m>2?'<b>Painel do computador sem verificar desde '+h+'.</b> Abra (ou reabra) o painel da automação para atender os pedidos.':'Painel do computador ativo (última verificação às '+h+').'}
 const recAcoes=p=>(recErro(p)?'<button type="button" class="sm rbtn" data-recre="'+esc(p.id)+'">Tentar de novo</button> ':'')+'<button type="button" class="sm rbtn" data-reccan="'+esc(p.id)+'">Cancelar pedido</button>';
 function renderRecusas(){const el=$('#nf_rec');if(!el)return;const area=nfArea(),ids=new Set(NFP.rows.filter(r=>!area||r.area===area).map(recId));
   const L=[...REC.ped.values()].filter(p=>!area||ids.has(p.id)||!NFP.rows.some(r=>recId(r)===p.id)).sort((a,b)=>(+b.pedidoEm||0)-(+a.pedidoEm||0));
   if(!L.length){el.hidden=true;el.innerHTML='';return}el.hidden=false;
-  el.innerHTML='<h3>Recusas de NF solicitadas pelo site ('+L.length+')</h3><p class="small mut">O painel da automação no computador baixa a DANFE no TOTVS e cria o rascunho no Outlook para a Central. O envio é sempre feito por você.</p><div class="scroll"><table><thead><tr><th>Nota Fiscal</th><th>Fornecedor</th><th class="n">Valor</th><th>Solicitada em</th><th>Situação</th>'+(REC.adm?'<th></th>':'')+'</tr></thead><tbody>'
+  el.innerHTML='<h3>Recusas de NF solicitadas pelo site ('+L.length+')</h3><p class="small mut">O painel da automação no computador baixa a DANFE no TOTVS e cria o rascunho no Outlook para a Central. O envio é sempre feito por você.'+(REC.adm?' '+recVisto():'')+'</p><div class="scroll"><table><thead><tr><th>Nota Fiscal</th><th>Fornecedor</th><th class="n">Valor</th><th>Solicitada em</th><th>Situação</th>'+(REC.adm?'<th></th>':'')+'</tr></thead><tbody>'
     +L.map(p=>'<tr><td class="nw"><b>'+esc(p.nf)+'</b>'+(p.data?'<span class="sub">'+br(p.data)+'</span>':'')+'</td><td>'+esc(p.fornecedor||'')+'</td><td class="n">'+brl(+p.valor||0)+'</td><td class="nw">'+(p.pedidoEm?new Date(+p.pedidoEm).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):'')+'</td><td>'+recSit(p)+'</td>'+(REC.adm?'<td class="nw">'+recAcoes(p)+'</td>':'')+'</tr>').join('')+'</tbody></table></div>'}
 function renderNfp(){const v=location.hash.slice(1),tol=nf0.format(((SG.meta&&SG.meta.tol)??0.05)*100);
   $('#nf_catl').hidden=v!=='ped-nf';

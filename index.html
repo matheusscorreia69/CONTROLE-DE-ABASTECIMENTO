@@ -157,6 +157,12 @@ h2{font-size:22px;letter-spacing:.005em}
 #nf_t td.n,#nf_t th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}#nf_t .mot{font-size:13.5px;max-width:34em}#nf_t .alrt{display:block;font-size:12px;font-weight:700;color:var(--red);letter-spacing:.02em;margin-top:3px}
 .filt.f5{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));margin-bottom:16px}
 .srcinfo{font-size:13px;color:var(--mut);margin-top:12px}
+/* aviso de última atualização (canto superior esquerdo do conteúdo) */
+.upd{display:inline-flex;flex-direction:column;gap:2px;margin:0 0 18px;padding:12px 20px 12px 16px;border-left:6px solid var(--brand);background:var(--brtint);border-radius:0 6px 6px 0;max-width:100%}
+.upd .ul{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--bri)}
+.upd .uv{font-size:clamp(24px,3.4vw,34px);font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--ink)}
+.upd .us{font-size:13px;color:var(--mut)}.upd.old{border-left-color:var(--red)}.upd.old .uv{color:var(--red)}
+main{padding-top:20px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -177,6 +183,7 @@ h2{font-size:22px;letter-spacing:.005em}
 </header>
 
 <main class="wrap">
+<div class="upd" id="upd" role="status" aria-live="polite"><span class="ul">Última atualização dos dados</span><span class="uv" id="upd_v">–</span><span class="us" id="upd_s"></span></div>
 <div class="nfstrip" id="nfstrip" hidden></div>
 <div class="ro" id="ro" hidden>Modo de consulta. Para lançar, editar ou importar dados, clique em <b>Entrar com Google</b> com um e-mail autorizado.</div>
 
@@ -970,7 +977,7 @@ $('#m_limpa').onclick=()=>{['m_obra','m_forn','m_cls','m_mat','m_transp','m_q'].
 [['#m_cmes','cmes']].forEach(([id,k])=>new ResizeObserver(()=>drawSvg($(id),M[k]||[])).observe($(id)));
 
 const fmtCnpj=c=>{const d=String(c||'').replace(/\D/g,'');return d.length===14?d.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/,'$1.$2.$3/$4-$5'):String(c||'')};
-function subMat(){S.db.collection('planilha').where('tipo','==','materiais').onSnapshot(s=>{const out=[];s.docs.forEach(d=>{const x=d.data();try{JSON.parse(x.json||'[]').forEach(r=>out.push(matRow(r,x.obra)))}catch(e){}});M.rows=out;M.docs=s.docs.map(d=>({id:d.id,...d.data(),json:undefined}));if(location.hash.startsWith('#ag'))renderMat()},()=>{})}
+function subMat(){S.db.collection('planilha').where('tipo','==','materiais').onSnapshot(s=>{const out=[];s.docs.forEach(d=>{const x=d.data();try{JSON.parse(x.json||'[]').forEach(r=>out.push(matRow(r,x.obra)))}catch(e){}});M.rows=out;M.docs=s.docs.map(d=>({id:d.id,...d.data(),json:undefined}));UPD.agr=Math.max(0,...M.docs.map(d=>Date.parse(d.gerado||'')||+d.atualizadoEm||0));renderUpd();if(location.hash.startsWith('#ag'))renderMat()},()=>{})}
 $('#m_iobra').onchange=()=>{try{localStorage.setItem('abs_matobra',$('#m_iobra').value)}catch(e){}};
 const MCOLS={data:['DATA','DATA EMISSAO','EMISSAO'],nf:['NF','N NF','NUMERO NF','NOTA FISCAL'],forn:['FORNECEDOR'],cnpj:['CNPJ','CNPJ FORNECEDOR'],placa:['PLACA'],transp:['TRANSPORTADORA'],mat:['MATERIAL','PRODUTO','DESCRICAO'],un:['UNIDADE','UN','UND'],qtd:['QTD','QUANTIDADE'],vu:['VALOR UNITARIO','VALOR UNIT','PRECO UNITARIO'],valor:['VALOR','VALOR TOTAL','TOTAL']};
 let mpend=null;
@@ -1061,7 +1068,7 @@ function renderPedImp(){$('#sg_impbox').hidden=S.canW!==true;$('#sg_ro').hidden=
 function sgLoad(x){let J=null;try{J=JSON.parse(x.json||'[]')}catch(e){}const L=Array.isArray(J)?J:(J&&J.itens)||[],tol=x.tol==null?0.05:+x.tol;
   const nfOk=!!(J&&!Array.isArray(J)&&Array.isArray(J.nfs));SG.meta={gerado:x.gerado||'',tol,arquivo:x.arquivo||'',nfArq:(J&&J.nf_arquivo)||'',nfOk};
   SG.rows=L.map(r=>sgRow(r,tol)).sort((a,b)=>(b.disp-a.disp)||a.f.localeCompare(b.f)||a.m.localeCompare(b.m)||a.p.localeCompare(b.p)||String(a.i).localeCompare(String(b.i)));
-  NFP.rows=nfOk?J.nfs.map(nfRow):[];
+  NFP.rows=nfOk?J.nfs.map(nfRow):[];UPD.ped=Date.parse(x.gerado||'')||+x.atualizadoEm||0;
   const v=location.hash.slice(1);if(v==='pedidos')renderSaldo();else if(VSEC[v])renderNfp();renderNfStrip()}
 function subSaldo(){S.db.doc('planilha/saldo_geral').onSnapshot(g=>{if(g.exists)sgLoad(g.data())},()=>{})}
 async function syncSaldo(){if(SG.syncing||!S.db||S.canW!==true)return;SG.syncing=true;
@@ -1084,7 +1091,9 @@ const NFS={SEM_PEDIDO:{l:'Sem pedido cadastrado',a:'Nota fiscal sem pedido vincu
 const NFORD=['SEM_PEDIDO','SEM_SALDO','VALOR','UNIDADE','COMPATIVEL'];
 function nfRow(x){const cat=x.cat||(/DIESEL|GASOLINA|ETANOL|ALCOOL|S10|S500/.test(norm(x.m))?'COMBUSTÍVEL':'AGREGADOS');return {d:String(x.d||''),nf:String(x.nf||''),f:x.f||'',m:x.m||'',u:x.u||'',q:+x.q||0,vu:+x.vu||0,vt:+x.vt||0,ped:x.ped||'',prod:x.prod||'',vup:x.vup==null||x.vup===''?null:+x.vup,sal:+x.sal||0,falta:+x.falta||0,mot:x.mot||'',cat,area:cat==='COMBUSTÍVEL'?'abs':'agr',s:NFS[x.s]?x.s:'SEM_PEDIDO'}}
 const nfPend=r=>r.s!=='COMPATIVEL';
-function renderNfStrip(){const el=$('#nfstrip');if(!el)return;const v=location.hash.slice(1)||'lancar',md=modOf(v);
+const UPD={abs:0,agr:0,ped:0};
+function renderUpd(){const el=$('#upd');if(!el)return;const md=modOf(location.hash.slice(1)||'lancar'),t=UPD[md];const src={abs:'Planilha de abastecimento (rotina diária)',agr:'Planilha Geral de Materiais',ped:'Base de pedidos e cruzamento das NF pendentes'}[md];if(!t){$('#upd_v').textContent='Aguardando dados…';$('#upd_s').textContent=src;el.classList.remove('old');return}const d=new Date(t);$('#upd_v').textContent=d.toLocaleDateString('pt-BR')+' às '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});const h=(Date.now()-t)/36e5;el.classList.toggle('old',h>36);$('#upd_s').textContent=src+(h>36?' · dados com mais de 36 horas':'')}
+function renderNfStrip(){renderUpd();const el=$('#nfstrip');if(!el)return;const v=location.hash.slice(1)||'lancar',md=modOf(v);
   ['abs','agr'].forEach(a=>{const n=NFP.rows.filter(r=>r.area===a&&nfPend(r)).length;[$('#mn_'+a),$('#nfn_'+a)].forEach(b=>{b.hidden=!n;b.textContent=n})});
   const L=NFP.rows.filter(r=>r.area===md);if(md==='ped'||VSEC[v]||!L.length){el.hidden=true;return}
   const c={};L.forEach(r=>c[r.s]=(c[r.s]||0)+1);const pend=L.filter(nfPend).length,to=md==='abs'?'#nf-comb':'#ag-pend';
@@ -1164,7 +1173,7 @@ document.addEventListener('click',e=>{const r=e.target.dataset&&e.target.dataset
     setRO(!ok);if(ok){loadEditores();setTimeout(syncEspelho,1500);setTimeout(syncAgregados,2500);setTimeout(syncSaldo,3500)}});
   db.collection('veiculos').limit(2000).onSnapshot(s=>{S.veic=new Map(s.docs.map(d=>[d.id,d.data()]));render()},()=>{});
   db.collection('config').limit(20).onSnapshot(s=>{const g=s.docs.find(d=>d.id==='geral');S.tol=+(g&&g.data().tolConsumo)||20;$$('.tolv').forEach(e=>e.textContent=S.tol);render()},()=>{});
-  subMat();subSaldo();
+  subMat();subSaldo();db.doc('planilha/espelho').onSnapshot(g=>{if(g.exists){const e=g.data();UPD.abs=Date.parse(e.gerado||e.aplicado||'')||+e.aplicadoEm||0;renderUpd()}},()=>{});
   db.collection('obras').limit(1000).onSnapshot(s=>{S.obras=s.docs.map(d=>({id:d.id,...d.data()}));render()},()=>{});
   setPreset(pre)})();
 }

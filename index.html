@@ -264,7 +264,7 @@ main{padding-top:20px}
   </div>
   <div class="kpis" id="kpis"></div>
   <div class="sec"><h3>Preço médio por litro, por combustível</h3><div class="kpis" id="kprod" style="margin-bottom:0"></div></div>
-  <div class="sec"><h3 id="chtit">Gasto por período</h3><div class="fig" id="fig"><svg id="chart" role="img" aria-label="Gasto por período"></svg></div></div>
+  <div class="sec"><div class="hrow" style="align-items:center;margin-bottom:8px"><h3 id="chtit" style="margin:0">Valor gasto por dia (R$)</h3><div class="seg" id="p_modo" role="group" aria-label="Mostrar por dia"><button data-m="l" aria-pressed="false">LITROS</button><button class="on" data-m="v" aria-pressed="true">VALOR (R$)</button></div></div><p class="small mut mhint" style="margin-top:0" id="ch_tot"></p><div class="hscroll"><div class="fig" id="fig"><svg id="chart" role="img" aria-label="Abastecimento por dia"></svg></div></div></div>
   <div class="grid2">
     <div class="sec"><h3>Por obra</h3><div class="bars" id="b_obra"></div></div>
     <div class="sec"><h3>Por fornecedor (posto)</h3><div class="scroll"><table class="stack" id="t_forn"></table></div></div>
@@ -580,14 +580,17 @@ function renderPainel(){try{renderPF()}catch(e){}const L=filtered(),lit=L.reduce
   const al=[];vs.forEach(o=>o.alerts.forEach(a=>al.push([o.placa,a])));const semNF=L.filter(r=>!r.nf).length;if(semNF)al.push(['Notas',semNF+' abastecimento(s) sem nº de NF']);L.forEach(r=>{const o=pp[r.produto||'NÃO INFORMADO'],pm=o&&o.l?o.v/o.l:0;if(pm&&r.precoUnit>pm*1.15&&r.litros>0)al.push([r.placa,'Preço '+brl(r.precoUnit)+'/L acima da média de '+(r.produto||'combustível')+' em '+br(r.data)+' ('+(r.fornecedor||'posto não informado')+')'])});
   if(0)$('#alertas').innerHTML=al.length?'<ul style="margin:0;padding-left:18px">'+al.slice(0,30).map(([p,a])=>'<li><b>'+esc(p)+'</b>: '+esc(a)+'</li>').join('')+'</ul>'+(al.length>30?'<p class="small mut">e mais '+(al.length-30)+'.</p>':''):'';{const P=pendencias(L),c={};P.forEach(x=>{const o=c[x.tipo]=c[x.tipo]||{n:0,red:x.red};o.n++});const e=Object.entries(c).sort((a,b)=>b[1].red-a[1].red||b[1].n-a[1].n);$('#alertas').innerHTML=e.length?'<ul style="margin:0;padding-left:18px">'+e.map(([t,o])=>'<li>'+(o.red?'<span class="warn">'+esc(t)+'</span>':esc(t))+': '+nf0.format(o.n)+' abastecimento(s)</li>').join('')+'</ul><p class="small"><a href="#avisos">Ver cada aviso, com NF, data e linha da planilha</a></p>':'<div class="empty">Nenhum alerta no filtro.</div>'}}
 
-let chartData=[];
-function drawChart(L){const ds=L.map(r=>r.data).filter(Boolean).sort();if(!ds.length){chartData=[];$('#chtit').textContent='Gasto por período';drawC();return}
-  const span=(new Date(ds[ds.length-1])-new Date(ds[0]))/864e5;const mode=span<=45?'dia':span<=400?'semana':'mes';
-  const kf=s=>{if(mode==='dia')return s;if(mode==='mes')return s.slice(0,7);const d=new Date(s+'T12:00');d.setDate(d.getDate()-((d.getDay()+6)%7));return iso(d)};
-  const m={};L.forEach(r=>{if(!r.data)return;const k=kf(r.data);m[k]=(m[k]||0)+(r.valorTotal||0)});chartData=Object.entries(m).sort((a,b)=>a[0].localeCompare(b[0])).map(([k,v])=>({k,v,lbl:mode==='mes'?k.slice(5,7)+'/'+k.slice(2,4):k.slice(8,10)+'/'+k.slice(5,7)}));
-  $('#chtit').textContent='Gasto por '+(mode==='dia'?'dia':mode==='semana'?'semana (início na segunda)':'mês');drawC()}
+let chartData=[],PMODO='v';try{PMODO=localStorage.getItem('abs_pmodo')||'v'}catch(e){}
+/* 09/12/2026: abastecimento por dia, em litros ou em valor gasto (R$); dias antigos com rolagem lateral, como nos agregados. */
+function drawChart(L){const lit=PMODO==='l';$$('#p_modo button').forEach(b=>{b.classList.toggle('on',b.dataset.m===PMODO);b.setAttribute('aria-pressed',b.dataset.m===PMODO)});
+  const m={};L.forEach(r=>{if(!r.data)return;m[r.data]=(m[r.data]||0)+(lit?(+r.litros||0):(r.valorTotal||0))});
+  chartData=Object.entries(m).sort((a,b)=>a[0].localeCompare(b[0])).map(([k,v])=>({k,v,lbl:k.slice(8,10)+'/'+k.slice(5,7)}));
+  $('#chtit').textContent=lit?'Litros abastecidos por dia':'Valor gasto por dia (R$)';
+  const tot=chartData.reduce((a,d)=>a+d.v,0),n=chartData.length;
+  $('#ch_tot').textContent=n?nf0.format(n)+' dia(s) com abastecimento · total '+(lit?nf0.format(tot)+' L':brl(tot))+' · média '+(lit?nf0.format(tot/n)+' L':brl(tot/n))+' por dia · role para o lado para ver os dias anteriores.':'';drawC()}
 const chart=$('#chart');
-function drawC(){drawSvg(chart,chartData)}
+function drawC(){if(!chartData.length){$('#fig').style.width='';drawSvg(chart,chartData);return}drawScroll('#chart',chartData,PMODO==='l'?'L':undefined)}
+$$('#p_modo button').forEach(b=>b.onclick=()=>{PMODO=b.dataset.m;try{localStorage.setItem('abs_pmodo',PMODO)}catch(e){}render()});
 function drawSvg(chart,chartData,un,all){const W=chart.clientWidth,H=chart.clientHeight;if(!W)return;if(!chartData.length){chart.innerHTML='<text x="'+W/2+'" y="'+H/2+'" text-anchor="middle" fill="currentColor" opacity=".6" font-size="15">Sem dados no filtro</text>';return}
   const n=chartData.length,pl=W<520?8:64,bw0=(W-pl-8)/n,vmax=Math.max(...chartData.map(d=>d.v))||1;
   const full=v=>un?nf0.format(v)+' '+un:brl(v).replace(/,\d\d$/,''),short=v=>v>=1000?nf1.format(v/1000)+' mil':nf0.format(v);

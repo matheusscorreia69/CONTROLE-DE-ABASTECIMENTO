@@ -973,8 +973,8 @@ function renderSaldo(){const fin=SG.modo==='v';$$('#sg_modo button').forEach(b=>
      +'<td><span class="sg-st '+(r.st==='UTILIZÁVEL'&&r.disp?'sg-ok':r.disp?'sg-no':'sg-off')+'">'+r.st+'</span><span class="sub">'+esc(r.obs)+'</span></td></tr>').join('')+'</tbody>';
   if(!L.length)T.innerHTML='<tbody><tr><td class="mut">Nenhum pedido com esses filtros.</td></tr></tbody>';
   $('#sg_mais').hidden=L.length<=SG.show;
-  const m=SG.meta||{},g=m.gerado?new Date(m.gerado):null,mins=[...new Set(SG.rows.filter(r=>r.min>0.01).map(r=>nf0.format(r.min)+(r.cat==='COMBUSTÍVEL'?' L':' t')))];
-  $('#sg_info').textContent=nf0.format(SG.rows.length)+' itens de pedido no site'+(g&&!isNaN(g)?' · atualizado em '+g.toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):'')+' · tolerância do valor unitário da NF: '+nf0.format((m.tol??0.05)*100)+'% acima do pedido'+(mins.length?' · pedidos com saldo abaixo de '+mins.join(' / ')+' ficam ocultos (nada é apagado)':'')+'.'}
+  const m=SG.meta||{},g=m.gerado?new Date(m.gerado):null;
+  $('#sg_info').textContent=nf0.format(SG.rows.length)+' itens de pedido no site'+(g&&!isNaN(g)?' · atualizado em '+g.toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):'')+' · tolerância do valor unitário da NF: '+nf0.format((m.tol??0.05)*100)+'% acima do pedido'+' · pedidos com saldo abaixo do mínimo ficam ocultos, nada é apagado (25 L combustível, 30 t, 100 m² grama, 100 kg gelo, 50 demais itens).'}
 function sgLoad(x){let L=[];try{L=JSON.parse(x.json||'[]')}catch(e){}const tol=x.tol==null?0.05:+x.tol;SG.meta={gerado:x.gerado||'',tol,arquivo:x.arquivo||''};
   SG.rows=L.map(r=>sgRow(r,tol)).sort((a,b)=>(b.disp-a.disp)||a.f.localeCompare(b.f)||a.m.localeCompare(b.m)||a.p.localeCompare(b.p)||String(a.i).localeCompare(String(b.i)));
   if(location.hash==='#ag-saldo')renderSaldo()}

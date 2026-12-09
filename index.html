@@ -115,7 +115,7 @@ td input,td select{font-size:14px;padding:6px 8px;min-height:36px}td input[style
 .stack.cards.tcons .cact::before{content:none}.stack.cards.tcons td.cact{padding-inline-start:0;padding-top:10px}.stack.cards.tcons tr{padding-block:14px}
 .stack.cards.tcons tr.alert{padding-inline-start:14px}.stack.cards.tcons td{padding-inline-start:10em}.stack.cards.tcons td::before{width:9.5em;margin-inline-start:-10em}.stack.cards.tcons tr.alert td:first-child{padding-left:10em}
 @media(max-width:600px){.tcons tr.alert{padding-inline-start:14px}.stack.tcons td{padding-inline-start:10em}.stack.tcons td::before{width:9.5em;margin-inline-start:-10em}.stack.tcons tr.alert td:first-child{padding-left:10em}.stack.tcons td.cact{padding-inline-start:0}}
-.sg-st{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.03em;padding:2px 8px;border-radius:4px;white-space:nowrap}.sg-ok{background:light-dark(#e3f1e7,#1e3a28);color:var(--ok)}.sg-no{background:light-dark(#fde7d9,#4a2a1a);color:light-dark(#a33d00,#ffb38a)}.sg-off{background:var(--con);color:var(--mut)}#sg_t td.n,#sg_t th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}#sg_t .ped{font-weight:700;font-variant-numeric:tabular-nums}#sg_t tr.off td{color:var(--mut)}#sg_t td.sal{font-weight:700}#sg_t tr:not(.off) td.sal.pos{color:var(--ok)}#sg_t td.nfx{color:var(--red);font-weight:700}#sg_filt{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));padding:12px 14px;gap:8px 10px}#sg_kpis{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}#sg_kpis b{font-size:clamp(20px,2vw,25px)}#v-ag-saldo>.hrow{align-items:center;margin-bottom:12px}#v-ag-saldo>.hrow h2{margin:0}
+.sg-st{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.03em;padding:2px 8px;border-radius:4px;white-space:nowrap}.sg-ok{background:light-dark(#e3f1e7,#1e3a28);color:var(--ok)}.sg-no{background:light-dark(#fde7d9,#4a2a1a);color:light-dark(#a33d00,#ffb38a)}.sg-off{background:var(--con);color:var(--mut)}#sg_t td.n,#sg_t th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}#sg_t .ped{font-weight:700;font-variant-numeric:tabular-nums}#sg_t tr.off td{color:var(--mut)}#sg_t td.sal{font-weight:700}#sg_t tr:not(.off) td.sal.pos{color:var(--ok)}#sg_t td.nfx{color:var(--red);font-weight:700}#sg_filt{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));padding:12px 14px;gap:8px 10px}.sg-matl{min-width:min(100%,280px)}.sg-ind{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;margin:4px 0 14px}.sg-card{border:1px solid var(--line);border-top:5px solid var(--gc);border-radius:8px;padding:16px 18px}.sg-card.c-comb{--gc:light-dark(#c75b00,#ffb066)}.sg-card.c-agr{--gc:var(--bri)}.sg-card h3{margin:0 0 6px;font-size:13px;font-weight:700;letter-spacing:.05em;color:var(--gc)}.sg-card .v{display:block;font-size:clamp(26px,3.4vw,34px);font-weight:700;font-variant-numeric:tabular-nums;line-height:1.15}.sg-card .q{font-size:17px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}.sg-card .s{font-size:14px;color:var(--mut)}.sg-cnt{display:flex;flex-wrap:wrap;gap:10px 28px;font-size:15px;padding:10px 0 16px;border-bottom:1px solid var(--line)}.sg-cnt b{font-variant-numeric:tabular-nums}.sg-cnt .bl b{color:light-dark(#a33d00,#ffb38a)}.sg-det{margin-top:14px}.sg-det>summary{cursor:pointer;font-weight:600;color:var(--bri);padding:8px 0}#v-ag-saldo>.hrow{align-items:center;margin-bottom:12px}#v-ag-saldo>.hrow h2{margin:0}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -330,18 +330,21 @@ td input,td select{font-size:14px;padding:6px 8px;min-height:36px}td input[style
 <section id="v-ag-transp" hidden><h2 id="m_tit_transp">Transportadoras</h2><p class="small mut mhint">Quando a NF não informa a transportadora, a carga aparece como "Não informada (frete do fornecedor)". Clique no nome para ver as cargas.</p><div class="scroll"><table class="stack" id="m_ttransp"></table></div></section>
 <section id="v-ag-nf" hidden><div class="hrow"><h2 id="m_ltit">Notas fiscais</h2><div class="acts"><button class="sm" id="m_xlsx">Exportar Excel (filtro)</button></div></div><div class="scroll"><table class="stack" id="m_tnf"></table></div><div class="acts"><button id="m_mais" hidden>Mostrar mais</button></div></section>
 <section id="v-ag-saldo" hidden>
-  <div class="hrow"><h2>Saldo dos pedidos</h2><div class="seg" id="sg_modo" role="group" aria-label="Visão"><button class="on" data-m="q" aria-pressed="true">QUANTIDADE</button><button data-m="v" aria-pressed="false">FINANCEIRA (R$)</button></div></div>
+  <div class="hrow"><h2>Saldo dos pedidos</h2><label class="sg-matl">Material<select id="sg_mat"></select></label></div>
+  <div class="sg-ind" id="sg_ind"></div>
+  <div class="sg-cnt" id="sg_cnt"></div>
+  <details class="sg-det" id="sg_det"><summary>Lista de pedidos e mais filtros</summary>
+  <div class="hrow" style="align-items:center;margin:14px 0 10px"><p class="small mut" id="sg_tot" style="margin:0"></p><div class="seg" id="sg_modo" role="group" aria-label="Visão"><button class="on" data-m="q" aria-pressed="true">QUANTIDADE</button><button data-m="v" aria-pressed="false">FINANCEIRA (R$)</button></div></div>
   <div class="filt" id="sg_filt">
     <label>Pedido<input id="sg_ped" inputmode="numeric" placeholder="Nº do pedido"></label>
-    <label>Material<select id="sg_mat"></select></label>
     <label>Unidade<select id="sg_un"></select></label>
     <label>Fornecedor<select id="sg_forn"></select></label>
     <label>Status<select id="sg_st"><option value="">Todos</option><option>UTILIZÁVEL</option><option>NÃO UTILIZÁVEL</option></select></label>
-    <label>Saldo<select id="sg_disp"><option value="com">Com saldo disponível</option><option value="sem">Sem saldo disponível</option><option value="">Todos os pedidos</option></select></label>
+    <label>Saldo<select id="sg_disp"><option value="com">Com saldo disponível</option><option value="min">Saldo abaixo do mínimo</option><option value="sem">Sem saldo disponível</option><option value="">Todos os pedidos</option></select></label>
   </div>
-  <div class="kpis" id="sg_kpis"></div>
   <div class="scroll"><table class="stack" id="sg_t"></table></div>
   <div class="acts"><button id="sg_mais" hidden>Mostrar mais</button></div>
+  </details>
   <p class="small mut" id="sg_info"></p>
   <div class="sec" id="sg_impbox" hidden><h3>Atualizar agora</h3><p class="small">A rotina diária envia os saldos sozinha. Para atualizar na hora, envie a <b>Saldos_Pedidos_Geral.xlsx</b> (gerada pela automação de saldos).</p><label style="max-width:420px">Arquivo .xlsx<input type="file" id="sg_imp" accept=".xlsx"></label><div id="sg_iinfo" class="small" style="margin-top:8px"></div></div>
 </section>
@@ -933,34 +936,45 @@ function renderPlan(){const so=$('#imp_obra'),cur=so.value||(()=>{try{return loc
    UTILIZÁVEL = tem saldo E o maior valor unitário das NF pendentes do material não passa do valor do pedido + tolerância (5%). */
 const SG={rows:[],meta:null,modo:'q',show:150};
 const sgR2=v=>Math.round((v||0)*100)/100;
-function sgRow(x,tol){const q=+x.q||0,us=(+x.qe||0)+(+x.qc||0),vu=+x.vu||0,nf=x.nf==null||x.nf===''?null:+x.nf;let sq=q-us;if(Math.abs(sq)<0.01)sq=0;
-  const vt=sgR2(q*vu),vus=sgR2(us*vu),sv=sq===0?0:sgR2(vt-vus),lim=vu*(1+tol)+0.005,acima=nf!=null&&nf>lim;
+function sgRow(x,tol){const q=+x.q||0,us=(+x.qe||0)+(+x.qc||0),vu=+x.vu||0,nf=x.nf==null||x.nf===''?null:+x.nf,min=+x.min||0.01;let sq=q-us;if(Math.abs(sq)<0.01)sq=0;
+  const vt=sgR2(q*vu),vus=sgR2(us*vu),sv=sq===0?0:sgR2(vt-vus),lim=vu*(1+tol)+0.005,acima=nf!=null&&nf>lim,disp=sq>0&&sq>=min-1e-9;
   const st=sq>0&&!acima?'UTILIZÁVEL':'NÃO UTILIZÁVEL';
-  const obs=sq<0?'Entregue a mais':sq===0?'Sem saldo':nf==null?'Sem NF pendente':acima?'NF acima da tolerância':nf>vu+0.005?'NF dentro da tolerância':'NF igual ou abaixo do pedido';
-  return {f:x.f||'',p:String(x.p||''),i:x.i||'',m:x.m||'',u:x.u||'',vu,nf,q,us,sq,vt,vus,sv,st,obs,acima,disp:sq>0}}
-function sgFiltered(){const ped=$('#sg_ped').value.replace(/\D/g,''),mat=$('#sg_mat').value,un=$('#sg_un').value,fo=$('#sg_forn').value,st=$('#sg_st').value,d=$('#sg_disp').value;
-  return SG.rows.filter(r=>(!ped||r.p.includes(ped))&&(!mat||r.m===mat)&&(!un||r.u===un)&&(!fo||r.f===fo)&&(!st||r.st===st)&&(!d||(d==='com'?r.disp:!r.disp)))}
+  const obs=sq<0?'Entregue a mais':sq===0?'Sem saldo':acima?'NF acima da tolerância':!disp?'Saldo abaixo do mínimo':nf==null?'Sem NF pendente':nf>vu+0.005?'NF dentro da tolerância':'NF igual ou abaixo do pedido';
+  return {f:x.f||'',p:String(x.p||''),i:x.i||'',m:x.m||'',u:x.u||'',tp:x.tp||x.m||'',cat:x.cat||'OUTROS',min,vu,nf,q,us,sq,vt,vus,sv,st,obs,acima,disp,peq:sq>0&&!disp}}
+const SGCAT=['COMBUSTÍVEL','AGREGADOS','OUTROS'];
+function sgBase(){const mat=$('#sg_mat').value;return SG.rows.filter(r=>!mat||(mat.startsWith('cat:')?r.cat===mat.slice(4):r.tp===mat))}
+function sgFiltered(){const ped=$('#sg_ped').value.replace(/\D/g,''),un=$('#sg_un').value,fo=$('#sg_forn').value,st=$('#sg_st').value,d=$('#sg_disp').value;
+  return sgBase().filter(r=>(!ped||r.p.includes(ped))&&(!un||r.u===un)&&(!fo||r.f===fo)&&(!st||r.st===st)&&(!d||(d==='com'?r.disp:d==='min'?r.peq:r.sq<=0)))}
 function sgQ(v,u){return nf3.format(v||0)+' '+u}
+function sgMatSel(){const el=$('#sg_mat'),cur=el.value,by={};SG.rows.forEach(r=>{(by[r.cat]=by[r.cat]||new Set()).add(r.tp)});
+  el.innerHTML='<option value="">TODOS OS MATERIAIS</option>'+SGCAT.filter(c=>by[c]).map(c=>'<optgroup label="'+c+'"><option value="cat:'+c+'">Todos – '+c.toLowerCase()+'</option>'+[...by[c]].sort().map(t=>'<option value="'+esc(t)+'">'+esc(t)+'</option>').join('')+'</optgroup>').join('');
+  el.value=[...el.options].some(o=>o.value===cur)?cur:''}
 function renderSaldo(){const fin=SG.modo==='v';$$('#sg_modo button').forEach(b=>{b.classList.toggle('on',b.dataset.m===SG.modo);b.setAttribute('aria-pressed',b.dataset.m===SG.modo)});
-  fillSel('sg_mat',SG.rows.map(r=>r.m),'Todos');fillSel('sg_un',SG.rows.map(r=>r.u),'Todas');fillSel('sg_forn',SG.rows.map(r=>r.f),'Todos');
+  sgMatSel();fillSel('sg_un',SG.rows.map(r=>r.u),'Todas');fillSel('sg_forn',SG.rows.map(r=>r.f),'Todos');
   $('#sg_impbox').hidden=S.canW!==true;
-  const L=sgFiltered(),T=$('#sg_t'),K=$('#sg_kpis');
-  if(!SG.rows.length){K.innerHTML='';T.innerHTML='';$('#sg_mais').hidden=true;$('#sg_info').innerHTML='<span class="empty" style="display:block">Ainda não há saldos no site. Eles chegam com a rotina diária de saldos'+(S.canW===true?' ou pela importação abaixo':'')+'.</span>';return}
-  const sum=k=>L.reduce((a,r)=>a+r[k],0),uts=L.filter(r=>r.st==='UTILIZÁVEL').length,bl=L.filter(r=>r.disp&&r.acima).length,uns=[...new Set(L.map(r=>r.u))];
-  const kq=k=>uns.length===1?sgQ(sum(k),uns[0]):(uns.length?'<span class="small mut" style="font-size:14px;font-weight:500;white-space:normal">Filtre uma unidade para somar</span>':'–');
-  K.innerHTML=(fin?'<div><span>Valor total dos pedidos</span><b>'+brl(sum('vt'))+'</b></div><div><span>Valor já utilizado</span><b>'+brl(sum('vus'))+'</b></div><div><span>Saldo financeiro disponível</span><b>'+brl(sum('sv'))+'</b></div>'
-    :'<div><span>Quantidade contratada</span><b>'+kq('q')+'</b></div><div><span>Quantidade utilizada</span><b>'+kq('us')+'</b></div><div><span>Quantidade disponível</span><b>'+kq('sq')+'</b></div>')
-    +'<div><span>Itens utilizáveis</span><b>'+nf0.format(uts)+' de '+nf0.format(L.length)+'</b>'+(bl?'<span class="warn" style="font-size:13px">'+bl+' bloqueado(s) por valor da NF</span>':'')+'</div>';
+  const T=$('#sg_t');
+  if(!SG.rows.length){$('#sg_ind').innerHTML='';$('#sg_cnt').innerHTML='';T.innerHTML='';$('#sg_mais').hidden=true;$('#sg_info').innerHTML='<span class="empty" style="display:block">Ainda não há saldos no site. Eles chegam com a rotina diária de saldos'+(S.canW===true?' ou pela importação abaixo':'')+'.</span>';return}
+  // Saldo para lançar nota: só pedidos UTILIZÁVEIS e com saldo a partir do mínimo (25 L combustível / 30 t), no material escolhido.
+  const B=sgBase(),ok=B.filter(r=>r.disp&&r.st==='UTILIZÁVEL'),bl=B.filter(r=>r.disp&&r.acima),mat=$('#sg_mat').value;
+  const card=(c,cls,tit)=>{const L=ok.filter(r=>r.cat===c),R=L.reduce((a,r)=>a+r.sv,0),byU={};L.forEach(r=>{const u=/^(T|TL|TON|TO)$/i.test(r.u)?'t':r.u;byU[u]=(byU[u]||0)+r.sq});
+    const q=Object.entries(byU).sort((a,b)=>b[1]-a[1]).map(([u,v])=>nf0.format(v)+' '+(u==='M3'?'m³':u)).join(' + ')||'–';
+    return '<div class="sg-card '+cls+'"><h3>'+tit+'</h3><span class="v">'+brl(R)+'</span><span class="q">'+q+'</span><div class="s">'+nf0.format(L.length)+' pedido'+(L.length===1?'':'s')+' utilizáve'+(L.length===1?'l':'is')+'</div></div>'};
+  const showC=!mat||mat==='cat:COMBUSTÍVEL'||B.some(r=>r.cat==='COMBUSTÍVEL'),showA=!mat||mat==='cat:AGREGADOS'||B.some(r=>r.cat==='AGREGADOS');
+  $('#sg_ind').innerHTML=(showC?card('COMBUSTÍVEL','c-comb','SALDO PARA LANÇAR NOTA – COMBUSTÍVEL'):'')+(showA?card('AGREGADOS','c-agr','SALDO PARA LANÇAR NOTA – AGREGADOS'):'')
+    +(!showC&&!showA?'<div class="sg-card c-agr"><h3>SALDO PARA LANÇAR NOTA – '+esc(mat.replace('cat:',''))+'</h3><span class="v">'+brl(ok.reduce((a,r)=>a+r.sv,0))+'</span><div class="s">'+nf0.format(ok.length)+' pedido(s) utilizável(is)</div></div>':'');
+  $('#sg_cnt').innerHTML='<span>Pedidos utilizáveis: <b>'+nf0.format(ok.length)+'</b></span><span class="bl">Bloqueados por valor da NF: <b>'+nf0.format(bl.length)+'</b></span>';
+  const L=sgFiltered(),sum=k=>L.reduce((a,r)=>a+r[k],0),uns=[...new Set(L.map(r=>r.u))];
+  $('#sg_tot').textContent=nf0.format(L.length)+' pedido(s) na lista'+(fin?' · total '+brl(sum('vt'))+' · utilizado '+brl(sum('vus'))+' · saldo '+brl(sum('sv')):uns.length===1?' · contratado '+sgQ(sum('q'),uns[0])+' · utilizado '+sgQ(sum('us'),uns[0])+' · saldo '+sgQ(sum('sq'),uns[0]):'');
   const V=L.slice(0,SG.show);
   T.innerHTML='<thead><tr><th>Pedido</th><th>Material</th><th>UN</th><th class="n">Valor unit. pedido</th><th class="n">Valor unit. NF</th><th class="n">'+(fin?'Valor total':'Qtd contratada')+'</th><th class="n">'+(fin?'Valor utilizado':'Qtd utilizada')+'</th><th class="n">'+(fin?'Saldo (R$)':'Saldo (qtd)')+'</th><th>Status</th></tr></thead><tbody>'
    +V.map(r=>'<tr class="'+(r.disp?'':'off')+'"><td><span class="ped">'+esc(r.p)+'</span>'+(r.i?'<span class="sub">item '+esc(r.i)+'</span>':'')+'</td><td>'+esc(r.m)+'<span class="sub">'+esc(r.f)+'</span></td><td>'+esc(r.u)+'</td><td class="n">'+brl(r.vu)+'</td><td class="n'+(r.acima?' nfx':'')+'">'+(r.nf==null?'<span class="mut">–</span>':brl(r.nf))+'</td>'
      +(fin?'<td class="n">'+brl(r.vt)+'</td><td class="n">'+brl(r.vus)+'</td><td class="n sal'+(r.sv>0?' pos':'')+'">'+brl(r.sv)+'</td>'
           :'<td class="n">'+nf3.format(r.q)+'</td><td class="n">'+nf3.format(r.us)+'</td><td class="n sal'+(r.sq>0?' pos':'')+'">'+nf3.format(r.sq)+'</td>')
-     +'<td><span class="sg-st '+(r.st==='UTILIZÁVEL'?'sg-ok':r.disp?'sg-no':'sg-off')+'">'+r.st+'</span><span class="sub">'+esc(r.obs)+'</span></td></tr>').join('')+'</tbody>';
+     +'<td><span class="sg-st '+(r.st==='UTILIZÁVEL'&&r.disp?'sg-ok':r.disp?'sg-no':'sg-off')+'">'+r.st+'</span><span class="sub">'+esc(r.obs)+'</span></td></tr>').join('')+'</tbody>';
   if(!L.length)T.innerHTML='<tbody><tr><td class="mut">Nenhum pedido com esses filtros.</td></tr></tbody>';
   $('#sg_mais').hidden=L.length<=SG.show;
-  const m=SG.meta||{},g=m.gerado?new Date(m.gerado):null;
-  $('#sg_info').textContent=nf0.format(SG.rows.length)+' itens de pedido no site'+(g&&!isNaN(g)?' · atualizado em '+g.toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):'')+' · tolerância do valor unitário da NF: '+nf0.format((m.tol??0.05)*100)+'% acima do pedido.'}
+  const m=SG.meta||{},g=m.gerado?new Date(m.gerado):null,mins=[...new Set(SG.rows.filter(r=>r.min>0.01).map(r=>nf0.format(r.min)+(r.cat==='COMBUSTÍVEL'?' L':' t')))];
+  $('#sg_info').textContent=nf0.format(SG.rows.length)+' itens de pedido no site'+(g&&!isNaN(g)?' · atualizado em '+g.toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):'')+' · tolerância do valor unitário da NF: '+nf0.format((m.tol??0.05)*100)+'% acima do pedido'+(mins.length?' · pedidos com saldo abaixo de '+mins.join(' / ')+' ficam ocultos (nada é apagado)':'')+'.'}
 function sgLoad(x){let L=[];try{L=JSON.parse(x.json||'[]')}catch(e){}const tol=x.tol==null?0.05:+x.tol;SG.meta={gerado:x.gerado||'',tol,arquivo:x.arquivo||''};
   SG.rows=L.map(r=>sgRow(r,tol)).sort((a,b)=>(b.disp-a.disp)||a.f.localeCompare(b.f)||a.m.localeCompare(b.m)||a.p.localeCompare(b.p)||String(a.i).localeCompare(String(b.i)));
   if(location.hash==='#ag-saldo')renderSaldo()}
@@ -976,7 +990,7 @@ $('#sg_imp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!
   try{const X=await loadXL(),wb=X.read(await f.arrayBuffer(),{cellDates:true}),ws=wb.Sheets['_BASE_SALDO_GERAL'];if(!ws)throw new Error('Esta planilha não tem a base do SALDO GERAL. Use a Saldos_Pedidos_Geral.xlsx gerada pela automação depois de 09/12/2026.');
     const A=X.utils.sheet_to_json(ws,{header:1,raw:true}),h=(A[0]||[]).map(v=>norm(String(v||''))),ix=k=>h.indexOf(norm(k)),need=['FORNECEDOR','PEDIDO','ITEM','DESCRIÇÃO','UN','PREÇO UNITÁRIO','QTD PEDIDA','QTD ENTREGUE','QTD A CLASSIFICAR','VALOR UNIT. NF PENDENTE (MAIOR)'];
     if(need.some(k=>ix(k)<0))throw new Error('Colunas da base não reconhecidas.');const c=Object.fromEntries(need.map(k=>[k,ix(k)])),n=v=>typeof v==='number'?v:num(v);
-    const L=A.slice(1).filter(r=>r&&r[c['PEDIDO']]!=null&&r[c['PEDIDO']]!=='').map(r=>({f:String(r[c['FORNECEDOR']]||''),p:String(r[c['PEDIDO']]),i:String(r[c['ITEM']]||''),m:String(r[c['DESCRIÇÃO']]||''),u:String(r[c['UN']]||''),vu:n(r[c['PREÇO UNITÁRIO']]),q:n(r[c['QTD PEDIDA']]),qe:n(r[c['QTD ENTREGUE']]),qc:n(r[c['QTD A CLASSIFICAR']]),nf:r[c['VALOR UNIT. NF PENDENTE (MAIOR)']]==null||r[c['VALOR UNIT. NF PENDENTE (MAIOR)']]===''?null:n(r[c['VALOR UNIT. NF PENDENTE (MAIOR)']])}));
+    const L=A.slice(1).filter(r=>r&&r[c['PEDIDO']]!=null&&r[c['PEDIDO']]!=='').map(r=>({f:String(r[c['FORNECEDOR']]||''),p:String(r[c['PEDIDO']]),i:String(r[c['ITEM']]||''),m:String(r[c['DESCRIÇÃO']]||''),u:String(r[c['UN']]||''),vu:n(r[c['PREÇO UNITÁRIO']]),q:n(r[c['QTD PEDIDA']]),qe:n(r[c['QTD ENTREGUE']]),qc:n(r[c['QTD A CLASSIFICAR']]),nf:r[c['VALOR UNIT. NF PENDENTE (MAIOR)']]==null||r[c['VALOR UNIT. NF PENDENTE (MAIOR)']]===''?null:n(r[c['VALOR UNIT. NF PENDENTE (MAIOR)']]),...(ix('CATEGORIA')>=0?{cat:String(r[ix('CATEGORIA')]||'OUTROS'),tp:String(r[ix('TIPO DE MATERIAL')]||''),min:n(r[ix('SALDO MÍNIMO')])||0.01}:{})}));
     if(!L.length)throw new Error('Nenhum item encontrado na base.');
     const sg=wb.Sheets['SALDO GERAL'],tc=sg&&sg['H2'],tol=tc&&typeof tc.v==='number'?tc.v:(SG.meta?.tol??0.05);
     await S.db.doc('planilha/saldo_geral').set({tipo:'saldos',gerado:new Date().toISOString(),n:L.length,tol,arquivo:f.name,json:JSON.stringify(L),atualizadoEm:Date.now(),atualizadoPor:S.uid||''});

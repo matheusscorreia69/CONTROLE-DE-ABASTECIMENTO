@@ -157,6 +157,8 @@ h2{font-size:22px;letter-spacing:.005em}
 #nf_t td.n,#nf_t th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}#nf_t .mot{font-size:13.5px;max-width:34em}#nf_t .alrt{display:block;font-size:12px;font-weight:700;color:var(--red);letter-spacing:.02em;margin-top:3px}
 .filt.f5{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));margin-bottom:16px}
 .srcinfo{font-size:13px;color:var(--mut);margin-top:12px}
+.nfback{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:0 0 12px}.nfback span{font-size:18px;font-weight:600}
+#nf_t.grp td,#nf_t.grp th{padding-block:10px}#nf_t.grp tbody tr{cursor:pointer}#nf_t.grp tbody tr:hover{background:var(--con2)}#nf_t.grp .lk{font-size:15px}#nf_t.grp .pill.r{margin-left:8px;font-size:12px}
 /* aviso de última atualização (canto superior esquerdo do conteúdo) */
 .upd{display:inline-flex;flex-direction:column;gap:2px;margin:0 0 18px;padding:12px 20px 12px 16px;border-left:6px solid var(--brand);background:var(--brtint);border-radius:0 6px 6px 0;max-width:100%}
 .upd .ul{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--bri)}
@@ -264,7 +266,7 @@ main{padding-top:20px}
   </div>
   <div class="kpis" id="kpis"></div>
   <div class="sec"><h3>Preço médio por litro, por combustível</h3><div class="kpis" id="kprod" style="margin-bottom:0"></div></div>
-  <div class="sec"><h3 id="chtit">Gasto por período</h3><div class="fig" id="fig"><svg id="chart" role="img" aria-label="Gasto por período"></svg></div></div>
+  <div class="sec"><div class="hrow" style="align-items:center;margin-bottom:8px"><h3 id="chtit" style="margin:0">Valor gasto por dia (R$)</h3><div class="seg" id="p_modo" role="group" aria-label="Mostrar por dia"><button data-m="l" aria-pressed="false">LITROS</button><button class="on" data-m="v" aria-pressed="true">VALOR (R$)</button></div></div><p class="small mut mhint" style="margin-top:0" id="ch_tot"></p><div class="hscroll"><div class="fig" id="fig"><svg id="chart" role="img" aria-label="Abastecimento por dia"></svg></div></div></div>
   <div class="grid2">
     <div class="sec"><h3>Por obra</h3><div class="bars" id="b_obra"></div></div>
     <div class="sec"><h3>Por fornecedor (posto)</h3><div class="scroll"><table class="stack" id="t_forn"></table></div></div>
@@ -415,10 +417,10 @@ main{padding-top:20px}
   <div class="nfk" id="nf_k"></div>
   <div class="filt f5">
     <label>Fornecedor<select id="nf_forn"></select></label>
-    <label>Material<select id="nf_mat"></select></label>
     <label id="nf_catl">Categoria<select id="nf_cat"><option value="">Todas</option><option value="abs">Combustíveis</option><option value="agr">Agregados e materiais</option></select></label>
-    <label>Pesquisar<input type="search" id="nf_q" placeholder="NF, pedido, material…"></label>
+    <label>Pesquisar material<input type="search" id="nf_q" placeholder="Nome do material, NF ou pedido"></label>
   </div>
+  <div class="nfback" id="nf_back" hidden><button type="button" class="sm" id="nf_voltar">← Voltar à visão geral dos materiais</button><span id="nf_btit"></span></div>
   <div class="scroll"><table class="stack" id="nf_t"></table></div>
   <p class="srcinfo" id="nf_info"></p>
 </section>
@@ -580,14 +582,17 @@ function renderPainel(){try{renderPF()}catch(e){}const L=filtered(),lit=L.reduce
   const al=[];vs.forEach(o=>o.alerts.forEach(a=>al.push([o.placa,a])));const semNF=L.filter(r=>!r.nf).length;if(semNF)al.push(['Notas',semNF+' abastecimento(s) sem nº de NF']);L.forEach(r=>{const o=pp[r.produto||'NÃO INFORMADO'],pm=o&&o.l?o.v/o.l:0;if(pm&&r.precoUnit>pm*1.15&&r.litros>0)al.push([r.placa,'Preço '+brl(r.precoUnit)+'/L acima da média de '+(r.produto||'combustível')+' em '+br(r.data)+' ('+(r.fornecedor||'posto não informado')+')'])});
   if(0)$('#alertas').innerHTML=al.length?'<ul style="margin:0;padding-left:18px">'+al.slice(0,30).map(([p,a])=>'<li><b>'+esc(p)+'</b>: '+esc(a)+'</li>').join('')+'</ul>'+(al.length>30?'<p class="small mut">e mais '+(al.length-30)+'.</p>':''):'';{const P=pendencias(L),c={};P.forEach(x=>{const o=c[x.tipo]=c[x.tipo]||{n:0,red:x.red};o.n++});const e=Object.entries(c).sort((a,b)=>b[1].red-a[1].red||b[1].n-a[1].n);$('#alertas').innerHTML=e.length?'<ul style="margin:0;padding-left:18px">'+e.map(([t,o])=>'<li>'+(o.red?'<span class="warn">'+esc(t)+'</span>':esc(t))+': '+nf0.format(o.n)+' abastecimento(s)</li>').join('')+'</ul><p class="small"><a href="#avisos">Ver cada aviso, com NF, data e linha da planilha</a></p>':'<div class="empty">Nenhum alerta no filtro.</div>'}}
 
-let chartData=[];
-function drawChart(L){const ds=L.map(r=>r.data).filter(Boolean).sort();if(!ds.length){chartData=[];$('#chtit').textContent='Gasto por período';drawC();return}
-  const span=(new Date(ds[ds.length-1])-new Date(ds[0]))/864e5;const mode=span<=45?'dia':span<=400?'semana':'mes';
-  const kf=s=>{if(mode==='dia')return s;if(mode==='mes')return s.slice(0,7);const d=new Date(s+'T12:00');d.setDate(d.getDate()-((d.getDay()+6)%7));return iso(d)};
-  const m={};L.forEach(r=>{if(!r.data)return;const k=kf(r.data);m[k]=(m[k]||0)+(r.valorTotal||0)});chartData=Object.entries(m).sort((a,b)=>a[0].localeCompare(b[0])).map(([k,v])=>({k,v,lbl:mode==='mes'?k.slice(5,7)+'/'+k.slice(2,4):k.slice(8,10)+'/'+k.slice(5,7)}));
-  $('#chtit').textContent='Gasto por '+(mode==='dia'?'dia':mode==='semana'?'semana (início na segunda)':'mês');drawC()}
+let chartData=[],PMODO='v';try{PMODO=localStorage.getItem('abs_pmodo')||'v'}catch(e){}
+/* 09/12/2026: abastecimento por dia, em litros ou em valor gasto (R$); dias antigos com rolagem lateral, como nos agregados. */
+function drawChart(L){const lit=PMODO==='l';$$('#p_modo button').forEach(b=>{b.classList.toggle('on',b.dataset.m===PMODO);b.setAttribute('aria-pressed',b.dataset.m===PMODO)});
+  const m={};L.forEach(r=>{if(!r.data)return;m[r.data]=(m[r.data]||0)+(lit?(+r.litros||0):(r.valorTotal||0))});
+  chartData=Object.entries(m).sort((a,b)=>a[0].localeCompare(b[0])).map(([k,v])=>({k,v,lbl:k.slice(8,10)+'/'+k.slice(5,7)}));
+  $('#chtit').textContent=lit?'Litros abastecidos por dia':'Valor gasto por dia (R$)';
+  const tot=chartData.reduce((a,d)=>a+d.v,0),n=chartData.length;
+  $('#ch_tot').textContent=n?nf0.format(n)+' dia(s) com abastecimento · total '+(lit?nf0.format(tot)+' L':brl(tot))+' · média '+(lit?nf0.format(tot/n)+' L':brl(tot/n))+' por dia · role para o lado para ver os dias anteriores.':'';drawC()}
 const chart=$('#chart');
-function drawC(){drawSvg(chart,chartData)}
+function drawC(){if(!chartData.length){$('#fig').style.width='';drawSvg(chart,chartData);return}drawScroll('#chart',chartData,PMODO==='l'?'L':undefined)}
+$$('#p_modo button').forEach(b=>b.onclick=()=>{PMODO=b.dataset.m;try{localStorage.setItem('abs_pmodo',PMODO)}catch(e){}render()});
 function drawSvg(chart,chartData,un,all){const W=chart.clientWidth,H=chart.clientHeight;if(!W)return;if(!chartData.length){chart.innerHTML='<text x="'+W/2+'" y="'+H/2+'" text-anchor="middle" fill="currentColor" opacity=".6" font-size="15">Sem dados no filtro</text>';return}
   const n=chartData.length,pl=W<520?8:64,bw0=(W-pl-8)/n,vmax=Math.max(...chartData.map(d=>d.v))||1;
   const full=v=>un?nf0.format(v)+' '+un:brl(v).replace(/,\d\d$/,''),short=v=>v>=1000?nf1.format(v/1000)+' mil':nf0.format(v);
@@ -1086,10 +1091,15 @@ $('#sg_xlsx').onclick=()=>loadXL().then(X=>{const L=sgFiltered(),wb=X.utils.book
    A rotina de saldos cruza a NF_pendentes.xlsx com TODOS os itens dos pedidos (saldos_cruzamento.classificar_nf_site):
    fornecedor (CNPJ), material, unidade de medida, valor unitário (NF até o contratado + tolerância) e saldo, consumindo o saldo
    na ordem da data (a mesma quantidade não é usada por duas notas; linhas repetidas contam uma vez). O site só exibe o resultado. */
-const NFP={rows:[],sit:'pend'};
+const NFP={rows:[],sit:'',mat:null,v:''};
+/* 09/12/2026: agrupamento por material + unidade (nunca soma unidades diferentes). Nomes do mesmo material
+   vindos de fornecedores diferentes são juntados ("Pedrisco - Pedrisco" = "PEDRISCO", "PEDRA BRITA 1" = "BRITA 1"). */
+function nfMatKey(m){let t=norm(m).replace(/\bSEM REVEST(IMENTO)?\b/g,' ').replace(/\bALCOOL\b/g,'ETANOL').replace(/\s+/g,' ').trim();
+  const w=t.split(' ');if(w.length%2===0&&w.slice(0,w.length/2).join(' ')===w.slice(w.length/2).join(' '))t=w.slice(0,w.length/2).join(' ');
+  return t.replace(/^PEDRA BRITA\b/,'BRITA')||'NÃO INFORMADO'}
 const NFS={SEM_PEDIDO:{l:'Sem pedido cadastrado',a:'Nota fiscal sem pedido vinculado',c:'nb-sp',k:'var(--red)'},SEM_SALDO:{l:'Pedido sem saldo disponível',a:'Pedido sem saldo disponível',c:'nb-ss',k:'#c77700'},VALOR:{l:'Divergência de valor unitário',a:'Valor unitário da nota superior ao limite permitido',c:'nb-vl',k:'#d9622b'},UNIDADE:{l:'Divergência de unidade de medida',a:'Unidade de medida incompatível com o pedido',c:'nb-vl',k:'#d9622b'},COMPATIVEL:{l:'Disponível para lançamento',a:'Disponível para lançamento',c:'nb-ok',k:'var(--ok)'}};
 const NFORD=['SEM_PEDIDO','SEM_SALDO','VALOR','UNIDADE','COMPATIVEL'];
-function nfRow(x){const cat=x.cat||(/DIESEL|GASOLINA|ETANOL|ALCOOL|S10|S500/.test(norm(x.m))?'COMBUSTÍVEL':'AGREGADOS');return {d:String(x.d||''),nf:String(x.nf||''),f:x.f||'',m:x.m||'',u:x.u||'',q:+x.q||0,vu:+x.vu||0,vt:+x.vt||0,ped:x.ped||'',prod:x.prod||'',vup:x.vup==null||x.vup===''?null:+x.vup,sal:+x.sal||0,falta:+x.falta||0,mot:x.mot||'',cat,area:cat==='COMBUSTÍVEL'?'abs':'agr',s:NFS[x.s]?x.s:'SEM_PEDIDO'}}
+function nfRow(x){const cat=x.cat||(/DIESEL|GASOLINA|ETANOL|ALCOOL|S10|S500/.test(norm(x.m))?'COMBUSTÍVEL':'AGREGADOS');return {d:String(x.d||''),nf:String(x.nf||''),f:x.f||'',m:x.m||'',u:x.u||'',q:+x.q||0,vu:+x.vu||0,vt:+x.vt||0,ped:x.ped||'',prod:x.prod||'',vup:x.vup==null||x.vup===''?null:+x.vup,sal:+x.sal||0,falta:+x.falta||0,mot:x.mot||'',cat,area:cat==='COMBUSTÍVEL'?'abs':'agr',s:NFS[x.s]?x.s:'SEM_PEDIDO',g:nfMatKey(x.m)+'|'+String(x.u||'').toUpperCase()}}
 const nfPend=r=>r.s!=='COMPATIVEL';
 const UPD={abs:0,agr:0,ped:0};
 function renderUpd(){const el=$('#upd');if(!el)return;const md=modOf(location.hash.slice(1)||'lancar'),t=UPD[md];const src={abs:'Planilha de abastecimento (rotina diária)',agr:'Planilha Geral de Materiais',ped:'Base de pedidos e cruzamento das NF pendentes'}[md];if(!t){$('#upd_v').textContent='Aguardando dados…';$('#upd_s').textContent=src;el.classList.remove('old');return}const d=new Date(t);$('#upd_v').textContent=d.toLocaleDateString('pt-BR')+' às '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});const h=(Date.now()-t)/36e5;el.classList.toggle('old',h>36);$('#upd_s').textContent=src+(h>36?' · dados com mais de 36 horas':'')}
@@ -1100,29 +1110,41 @@ function renderNfStrip(){renderUpd();const el=$('#nfstrip');if(!el)return;const 
   el.hidden=false;el.classList.toggle('alerta',pend>0);
   el.innerHTML='<span class="t'+(pend?' r':'')+'">'+(pend?nf0.format(pend)+(pend>1?' notas fiscais pendentes':' nota fiscal pendente')+' sem pedido compatível':'Notas fiscais pendentes com pedido compatível')+'</span>'
     +NFORD.filter(k=>c[k]).map(k=>'<a class="c'+(k!=='COMPATIVEL'?' r':'')+'" href="'+to+'" data-nfs="'+k+'">'+esc(NFS[k].l)+' <b>'+c[k]+'</b></a>').join('')+'<a class="go" href="'+to+'" data-nfs="'+(pend?'pend':'')+'">Ver relação detalhada →</a>'}
-$('#nfstrip').addEventListener('click',e=>{const a=e.target.closest('[data-nfs]');if(a)NFP.sit=a.dataset.nfs});
+$('#nfstrip').addEventListener('click',e=>{const a=e.target.closest('[data-nfs]');if(a){NFP.sit=a.dataset.nfs;NFP.mat=null}});
 function nfArea(){const v=location.hash.slice(1);return v==='nf-comb'?'abs':v==='ag-pend'?'agr':$('#nf_cat').value}
-function nfFiltered(){const area=nfArea(),base=NFP.rows.filter(r=>!area||r.area===area),fo=$('#nf_forn').value,mat=$('#nf_mat').value,q=norm($('#nf_q').value);
-  return {base,B:base.filter(r=>(!fo||r.f===fo)&&(!mat||r.m===mat)&&(!q||norm([r.nf,r.m,r.f,r.ped,r.prod].join(' ')).includes(q)))}}
+function nfFiltered(){const area=nfArea(),base=NFP.rows.filter(r=>!area||r.area===area),fo=$('#nf_forn').value,q=norm($('#nf_q').value);
+  return {base,B:base.filter(r=>(!fo||r.f===fo)&&(!q||norm([r.nf,r.m,r.g,r.f,r.ped,r.prod].join(' ')).includes(q)))}}
 const nfSit=r=>NFP.sit===''||(NFP.sit==='pend'?nfPend(r):r.s===NFP.sit);
 function renderNfp(){const v=location.hash.slice(1),tol=nf0.format(((SG.meta&&SG.meta.tol)??0.05)*100);
   $('#nf_catl').hidden=v!=='ped-nf';
   $('#nf_tit').textContent='Notas Fiscais Pendentes × Pedidos'+(v==='nf-comb'?' – Combustíveis':v==='ag-pend'?' – Agregados e Materiais':'');
   $('#nf_sub').textContent='Cruzamento automático da planilha NF PENDENTES com a base de pedidos: fornecedor, material, unidade de medida, valor unitário (tolerância de '+tol+'%) e saldo disponível.';
   if(!SG.meta||!SG.meta.nfOk){$('#nf_k').innerHTML='';$('#nf_t').innerHTML='<tbody><tr><td class="empty">O cruzamento das notas fiscais pendentes ainda não foi recebido. Ele é enviado pela rotina diária de saldos junto com a base de pedidos.</td></tr></tbody>';$('#nf_info').textContent='';return}
-  {const area=nfArea(),base=NFP.rows.filter(r=>!area||r.area===area),fo=$('#nf_forn').value;fillSel('nf_forn',base.map(r=>r.f),'Todos');fillSel('nf_mat',(fo?base.filter(r=>r.f===fo):base).map(r=>r.m),'Todos')}
+  if(NFP.v!==v){NFP.v=v;NFP.mat=null}
+  {const area=nfArea(),base=NFP.rows.filter(r=>!area||r.area===area);fillSel('nf_forn',base.map(r=>r.f),'Todos')}
   const {B}=nfFiltered(),c={};NFORD.forEach(k=>c[k]=B.filter(r=>r.s===k).length);const pend=B.filter(nfPend).length;
   const card=(key,n,l,col)=>'<button type="button" data-nfk="'+key+'" class="'+(NFP.sit===key?'on':'')+'" style="--c:'+col+'" aria-pressed="'+(NFP.sit===key)+'"><b>'+nf0.format(n)+'</b><span>'+l+'</span></button>';
   $('#nf_k').innerHTML=card('pend',pend,'NF sem pedido compatível','var(--red)')+NFORD.map(k=>k==='UNIDADE'&&!c[k]?'':card(k,c[k],NFS[k].l,NFS[k].k)).join('')+card('',B.length,'Total de NF pendentes','var(--ink)');
-  const L=B.filter(nfSit).sort((a,b)=>NFORD.indexOf(a.s)-NFORD.indexOf(b.s)||a.d.localeCompare(b.d)||a.nf.localeCompare(b.nf));
+  const LS=B.filter(nfSit),G=new Map();LS.forEach(r=>{let o=G.get(r.g);if(!o)G.set(r.g,o={g:r.g,nome:r.g.split('|')[0],u:r.u,n:0,q:0,p:0,nfs:new Set()});const k=r.nf+'|'+r.f;if(!o.nfs.has(k)){o.nfs.add(k);o.n++}if(nfPend(r))o.p++;o.q+=r.q});
+  if(NFP.mat&&!G.has(NFP.mat))NFP.mat=null;/* material sem notas pendentes some da visão */
+  $('#nf_back').hidden=!NFP.mat;$('#nf_t').classList.toggle('grp',!NFP.mat);
+  if(!NFP.mat){const R=[...G.values()].sort((a,b)=>(b.p>0)-(a.p>0)||a.nome.localeCompare(b.nome)||a.u.localeCompare(b.u));
+    $('#nf_t').innerHTML=R.length?'<thead><tr><th>Material</th><th class="n">Notas Pendentes</th><th class="n">Quantidade Total Pendente</th><th>Unidade de Medida</th></tr></thead><tbody>'
+      +R.map(o=>'<tr data-nfg="'+esc(o.g)+'"'+(o.p?' class="alert"':'')+'><td><button type="button" class="lk" data-nfg="'+esc(o.g)+'">'+esc(o.nome)+'</button>'+(o.p?'<span class="pill r" title="Notas sem pedido compatível">'+o.p+' sem pedido compatível</span>':'')+'</td><td class="n">'+nf0.format(o.n)+'</td><td class="n"><b>'+nf3.format(o.q)+'</b></td><td>'+esc(o.u)+'</td></tr>').join('')+'</tbody>'
+      :'<tbody><tr><td class="empty">'+(B.length?'Nenhum material nesta situação.':'Nenhuma nota fiscal pendente nesta área.')+'</td></tr></tbody>'}
+  else{const o=G.get(NFP.mat);$('#nf_btit').textContent=o.nome+' · '+nf0.format(o.n)+' nota(s) · '+nf3.format(o.q)+' '+o.u;
+  const L=LS.filter(r=>r.g===NFP.mat).sort((a,b)=>NFORD.indexOf(a.s)-NFORD.indexOf(b.s)||a.d.localeCompare(b.d)||a.nf.localeCompare(b.nf));
   $('#nf_t').innerHTML=L.length?'<thead><tr><th>Situação</th><th>Nota Fiscal</th><th>Fornecedor</th><th>Material</th><th class="n">Quantidade</th><th class="n">Valor Unit. NF</th><th class="n">Valor da NF</th><th>Pedido(s)</th><th>Motivo da Pendência</th></tr></thead><tbody>'
     +L.map(r=>{const S2=NFS[r.s],p=nfPend(r);return '<tr class="'+(p?'alert':'')+'"><td><span class="nb '+S2.c+'">'+esc(S2.a)+'</span></td><td class="nw"><b>'+esc(r.nf)+'</b><span class="sub">'+br(r.d)+'</span></td><td>'+esc(r.f)+'</td><td>'+esc(r.m)+(r.prod&&norm(r.prod)!==norm(r.m)?'<span class="sub">Pedido: '+esc(r.prod)+'</span>':'')+'</td><td class="n">'+nf3.format(r.q)+' '+esc(r.u)+'</td><td class="n">'+brl(r.vu)+(r.vup!=null&&Math.abs(r.vup-r.vu)>0.005?'<span class="sub">contratado '+brl(r.vup)+'</span>':'')+'</td><td class="n">'+brl(r.vt)+'</td><td>'+(r.ped?esc(r.ped):'<span class="mut">–</span>')+'</td><td class="mot">'+esc(r.mot)+'</td></tr>'}).join('')+'</tbody>'
     :'<tbody><tr><td class="empty">'+(B.length?'Nenhuma nota fiscal nesta situação.':'Nenhuma nota fiscal pendente nesta área.')+'</td></tr></tbody>';
+  }
   const m=SG.meta,g=m.gerado?new Date(m.gerado):null;
   $('#nf_info').textContent='Fonte: '+(m.nfArq||'NF_pendentes.xlsx')+' × base de pedidos'+(g&&!isNaN(g)?' · cruzamento de '+g.toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):'')+' · '+nf0.format(NFP.rows.length)+' itens de NF pendente analisados. Linhas repetidas contam uma vez e o saldo de cada pedido é consumido na ordem da data das notas, sem contagem em duplicidade. Notas de complemento sem quantidade não entram.'}
 $('#nf_k').addEventListener('click',e=>{const b=e.target.closest('[data-nfk]');if(!b)return;NFP.sit=b.dataset.nfk;renderNfp()});
-['#nf_forn','#nf_mat','#nf_cat'].forEach(q=>$(q).onchange=renderNfp);{let t;$('#nf_q').oninput=()=>{clearTimeout(t);t=setTimeout(renderNfp,250)}}
-$('#nf_xlsx').onclick=()=>loadXL().then(X=>{const L=nfFiltered().B.filter(nfSit),wb=X.utils.book_new();
+$('#nf_t').addEventListener('click',e=>{const r=e.target.closest('[data-nfg]');if(!r||NFP.mat)return;NFP.mat=r.dataset.nfg;renderNfp();$('#v-nfp').scrollIntoView({block:'start'})});
+$('#nf_voltar').onclick=()=>{NFP.mat=null;renderNfp()};
+['#nf_forn','#nf_cat'].forEach(q=>$(q).onchange=renderNfp);{let t;$('#nf_q').oninput=()=>{clearTimeout(t);t=setTimeout(renderNfp,250)}}
+$('#nf_xlsx').onclick=()=>loadXL().then(X=>{const L=nfFiltered().B.filter(r=>nfSit(r)&&(!NFP.mat||r.g===NFP.mat)),wb=X.utils.book_new();
   const ws=X.utils.aoa_to_sheet([['SITUAÇÃO','ALERTA','DATA','Nº DA NF','FORNECEDOR','MATERIAL','UNIDADE','QUANTIDADE','VALOR UNIT. NF','VALOR DA NF','PEDIDO(S)','PRODUTO DO PEDIDO','VALOR UNIT. CONTRATADO','SALDO NOS PEDIDOS','QTD SEM SALDO','MOTIVO DA PENDÊNCIA'],...L.map(r=>[NFS[r.s].l,NFS[r.s].a,r.d?new Date(r.d+'T12:00'):'',r.nf,r.f,r.m,r.u,r.q,r.vu,r.vt,r.ped,r.prod,r.vup,r.sal,r.falta,r.mot])],{cellDates:true,dateNF:'dd/mm/yyyy'});
   ws['!cols']=[28,40,11,10,36,30,8,11,12,13,24,30,13,13,12,60].map(w=>({wch:w}));X.utils.book_append_sheet(wb,ws,'NF Pendentes x Pedidos');X.writeFile(wb,'NF_Pendentes_x_Pedidos_'+today()+'.xlsx')}).catch(e=>toast(e.message));
 $('#sg_imp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||!S.db)return;const info=$('#sg_iinfo');info.textContent='Lendo '+f.name+'…';

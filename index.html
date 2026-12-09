@@ -150,6 +150,13 @@ h2{font-size:22px;letter-spacing:.005em}
 .nfstrip .go{margin-left:auto;font-weight:600;color:var(--bri);font-size:13px}
 .nb{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.03em;padding:3px 8px;border-radius:4px;text-transform:uppercase;line-height:1.35;max-width:17em}
 .nb-sp{background:light-dark(#fbe3e1,#4a1f1c);color:var(--red)}.nb-ss{background:light-dark(#fdeccf,#4a3518);color:light-dark(#8a4b00,#ffc77a)}.nb-vl{background:light-dark(#fde7d9,#4a2a1a);color:light-dark(#a33d00,#ffb38a)}.nb-ok{background:light-dark(#e3f1e7,#1e3a28);color:var(--ok)}
+/* 09/12/2026: recusa de NF pedida pelo site */
+.nrec{border:1px solid var(--line);border-left:6px solid #c77700;border-radius:6px;padding:12px 16px;margin:0 0 18px}
+.nrec h3{margin:0 0 4px;font-size:16px}.nrec p{margin:0 0 8px}
+.nrec table{width:100%;border-collapse:collapse;font-size:14px}.nrec td,.nrec th{padding:6px 8px;border-top:1px solid var(--line);text-align:left;vertical-align:top}
+.rsit{display:inline-block;font-size:12px;font-weight:700;padding:3px 8px;border-radius:4px;background:light-dark(#fdf0d9,#43331a);color:#a15f00}
+.rsit.ok{background:light-dark(#e3f1e7,#1e3a28);color:var(--ok)}.rsit.er{background:light-dark(#fbe3e1,#4a1f1c);color:var(--red)}
+button.rbtn{min-height:32px;padding:4px 10px;font-size:13px;white-space:nowrap}
 .nfk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin:0 0 18px}
 .nfk button{display:block;text-align:left;border:1px solid var(--line);border-top:4px solid var(--c,var(--ink));border-radius:4px;background:var(--bg);padding:10px 14px;min-height:0;font-weight:400;color:var(--ink)}
 .nfk button b{display:block;font-size:26px;font-weight:600;line-height:1.15;font-variant-numeric:tabular-nums}.nfk button span{display:block;font-size:13px;color:var(--mut);line-height:1.3}
@@ -444,6 +451,7 @@ main{padding-top:20px}
 <section id="v-nfp" hidden>
   <div class="pghead"><div><h2 id="nf_tit">Notas Fiscais Pendentes</h2><p class="small mut" id="nf_sub"></p></div><div class="acts" style="margin:0"><button class="sm" id="nf_xlsx">Exportar para Excel</button></div></div>
   <div class="nals" id="nf_al"></div>
+  <div class="nrec" id="nf_rec" hidden></div>
   <div class="nbar">
     <div class="nseg" id="nf_seg" role="group" aria-label="Situação"></div>
     <div class="nflt"><label>Fornecedor<select id="nf_forn"></select></label><label id="nf_catl">Categoria<select id="nf_cat"><option value="">Todas</option><option value="abs">Combustíveis</option><option value="agr">Agregados e materiais</option></select></label><label>Pesquisar<input type="search" id="nf_q" placeholder="Material, NF ou pedido"></label></div>
@@ -1127,7 +1135,7 @@ function nfMatKey(m){let t=norm(m).replace(/\bSEM REVEST(IMENTO)?\b/g,' ').repla
   return t.replace(/^PEDRA BRITA\b/,'BRITA')||'NÃO INFORMADO'}
 const NFS={SEM_PEDIDO:{l:'Sem pedido cadastrado',a:'Nota fiscal sem pedido vinculado',c:'nb-sp',k:'var(--red)'},SEM_SALDO:{l:'Pedido sem saldo disponível',a:'Pedido sem saldo disponível',c:'nb-ss',k:'#c77700'},VALOR:{l:'Divergência de valor unitário',a:'Valor unitário da nota superior ao limite permitido',c:'nb-vl',k:'#d9622b'},UNIDADE:{l:'Divergência de unidade de medida',a:'Unidade de medida incompatível com o pedido',c:'nb-vl',k:'#d9622b'},COMPATIVEL:{l:'Disponível para lançamento',a:'Disponível para lançamento',c:'nb-ok',k:'var(--ok)'}};
 const NFORD=['SEM_PEDIDO','SEM_SALDO','VALOR','UNIDADE','COMPATIVEL'];
-function nfRow(x){const cat=x.cat||(/DIESEL|GASOLINA|ETANOL|ALCOOL|S10|S500/.test(norm(x.m))?'COMBUSTÍVEL':'AGREGADOS');return {d:String(x.d||''),nf:String(x.nf||''),f:x.f||'',m:x.m||'',u:x.u||'',q:+x.q||0,vu:+x.vu||0,vt:+x.vt||0,ped:x.ped||'',prod:x.prod||'',vup:x.vup==null||x.vup===''?null:+x.vup,sal:+x.sal||0,falta:+x.falta||0,mot:x.mot||'',cat,area:cat==='COMBUSTÍVEL'?'abs':'agr',s:NFS[x.s]?x.s:'SEM_PEDIDO',g:nfMatKey(x.m)+'|'+String(x.u||'').toUpperCase()}}
+function nfRow(x){const cat=x.cat||(/DIESEL|GASOLINA|ETANOL|ALCOOL|S10|S500/.test(norm(x.m))?'COMBUSTÍVEL':'AGREGADOS');return {d:String(x.d||''),nf:String(x.nf||''),cnpj:String(x.cnpj||'').replace(/\D/g,''),f:x.f||'',m:x.m||'',u:x.u||'',q:+x.q||0,vu:+x.vu||0,vt:+x.vt||0,ped:x.ped||'',prod:x.prod||'',vup:x.vup==null||x.vup===''?null:+x.vup,sal:+x.sal||0,falta:+x.falta||0,mot:x.mot||'',cat,area:cat==='COMBUSTÍVEL'?'abs':'agr',s:NFS[x.s]?x.s:'SEM_PEDIDO',g:nfMatKey(x.m)+'|'+String(x.u||'').toUpperCase()}}
 const nfPend=r=>r.s!=='COMPATIVEL';
 const UPD={abs:0,agr:0,ped:0};
 function renderUpd(){const el=$('#upd');if(!el)return;const md=modOf(location.hash.slice(1)||'lancar'),t=UPD[md];const src={abs:'Planilha de abastecimento (rotina diária)',agr:'Planilha Geral de Materiais',ped:'Base de pedidos e cruzamento das NF pendentes'}[md];if(!t){$('#upd_v').textContent='Aguardando dados…';$('#upd_s').textContent=src;el.classList.remove('old');return}const d=new Date(t);$('#upd_v').textContent=d.toLocaleDateString('pt-BR')+' às '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});const h=(Date.now()-t)/36e5;el.classList.toggle('old',h>36);$('#upd_s').textContent=src+(h>36?' · dados com mais de 36 horas':'')}
@@ -1147,6 +1155,32 @@ const nfSit=r=>NFP.sit===''||(NFP.sit==='pend'?nfPend(r):r.s===NFP.sit);
    Ao clicar num aviso, material ou fornecedor abre a relação detalhada (NFP.det). */
 const nfChips=o=>(o.p?'<span class="nc r">'+o.p+(o.p>1?' sem pedido':' sem pedido')+'</span>':'')+(o.ok?'<span class="nc g">'+o.ok+' p/ lançar</span>':'');
 function nfGroups(L,key,mk){const G=new Map();L.forEach(r=>{const k=key(r);let o=G.get(k);if(!o)G.set(k,o=mk(r));const nk=r.nf+'|'+r.f;if(!o.nfs.has(nk)){o.nfs.add(nk);o.n++}if(nfPend(r))o.p++;else o.ok++;o.q+=r.q;o.v+=r.vt;o.mats.add(r.g.split('|')[0])});return G}
+/* ---------- Recusa de NF pelo site (09/12/2026) ----------
+   Só o administrador pede (regra do Firestore). O pedido vai para recusa_nf/<cnpj>_<nf>; o painel da automação no computador
+   (src/recusa-site.mjs) lê os pedidos, baixa a DANFE no TOTVS e cria o RASCUNHO no Outlook para a Central (nada é enviado sozinho).
+   A situação volta por entrada_recusa/<código> e, com o administrador no site, é copiada para cada pedido. */
+const REC={adm:false,ped:new Map(),unsubLoc:null};
+const recId=r=>(r.cnpj||slug(r.f))+'_'+(String(r.nf).replace(/\D/g,'').replace(/^0+(?=\d)/,'')||slug(r.nf));
+const recCls=s=>/enviado|conclu/i.test(s||'')&&!/aguardando/i.test(s||'')?'ok':/erro|não encontr|nao encontr|falh/i.test(s||'')?'er':'';
+const recSit=p=>'<span class="rsit '+recCls(p.situacao)+'">'+esc(p.situacao||'aguardando o painel no computador')+'</span>';
+const recPodeCancelar=p=>REC.adm&&/^aguardando o painel/i.test(p.situacao||'aguardando o painel');
+function subRecusas(){if(!S.db)return;S.db.collection('recusa_nf').limit(500).onSnapshot(s=>{REC.ped=new Map(s.docs.map(d=>[d.id,{id:d.id,...d.data()}]));if(VSEC[location.hash.slice(1)])renderNfp()},()=>{})}
+async function chkAdm(){REC.adm=false;if(REC.unsubLoc){REC.unsubLoc();REC.unsubLoc=null}
+  if(S.db&&S.uid){try{await S.db.doc('adm/painel').get();REC.adm=true}catch(e){}}
+  if(REC.adm)REC.unsubLoc=S.db.collection('entrada_recusa').limit(5).onSnapshot(s=>{const x=s.docs.map(d=>d.data()).filter(d=>d.json&&d.gerado).sort((a,b)=>String(b.gerado).localeCompare(String(a.gerado)))[0];if(!x)return;let J={};try{J=JSON.parse(x.json)}catch(e){return}
+    for(const [id,v] of Object.entries(J||{})){const p=REC.ped.get(id);if(p&&v&&v.situacao&&v.situacao!==p.situacao)S.db.doc('recusa_nf/'+id).update({situacao:String(v.situacao).slice(0,300),situacaoEm:Date.now()}).catch(()=>{})}},()=>{});
+  if(VSEC[location.hash.slice(1)])renderNfp()}
+async function pedirRecusa(r){if(!REC.adm||!S.db)return;const id=recId(r),L=NFP.rows.filter(x=>recId(x)===id),v=L.reduce((a,x)=>a+x.vt,0);
+  if(!await ask('Solicitar a recusa da NF '+r.nf+' de '+r.f+' ('+brl(v)+')? O painel da automação no seu computador baixa a DANFE no TOTVS e cria o rascunho no Outlook para a Central (Kesia e Franciele). Nada é enviado sozinho: você revisa e envia.'))return;
+  try{await S.db.doc('recusa_nf/'+id).set({nf:r.nf,cnpj:r.cnpj||'',fornecedor:r.f,data:r.d,valor:+v.toFixed(2),materiais:[...new Set(L.map(x=>x.m))].join(', ').slice(0,300),pedidoPor:S.uid||'',pedidoEm:Date.now(),situacao:'aguardando o painel no computador',situacaoEm:Date.now()});
+    toast('Recusa da NF '+r.nf+' solicitada. O painel no computador cria o rascunho em até 2 minutos.')}catch(e){toast(errMsg(e))}}
+async function cancelarRecusa(id){const p=REC.ped.get(id);if(!p||!recPodeCancelar(p))return;if(!await ask('Cancelar o pedido de recusa da NF '+p.nf+' de '+p.fornecedor+'?'))return;
+  try{await S.db.doc('recusa_nf/'+id).delete();toast('Pedido de recusa cancelado.')}catch(e){toast(errMsg(e))}}
+function renderRecusas(){const el=$('#nf_rec');if(!el)return;const area=nfArea(),ids=new Set(NFP.rows.filter(r=>!area||r.area===area).map(recId));
+  const L=[...REC.ped.values()].filter(p=>!area||ids.has(p.id)||!NFP.rows.some(r=>recId(r)===p.id)).sort((a,b)=>(+b.pedidoEm||0)-(+a.pedidoEm||0));
+  if(!L.length){el.hidden=true;el.innerHTML='';return}el.hidden=false;
+  el.innerHTML='<h3>Recusas de NF solicitadas pelo site ('+L.length+')</h3><p class="small mut">O painel da automação no computador baixa a DANFE no TOTVS e cria o rascunho no Outlook para a Central. O envio é sempre feito por você.</p><div class="scroll"><table><thead><tr><th>Nota Fiscal</th><th>Fornecedor</th><th class="n">Valor</th><th>Solicitada em</th><th>Situação</th>'+(REC.adm?'<th></th>':'')+'</tr></thead><tbody>'
+    +L.map(p=>'<tr><td class="nw"><b>'+esc(p.nf)+'</b>'+(p.data?'<span class="sub">'+br(p.data)+'</span>':'')+'</td><td>'+esc(p.fornecedor||'')+'</td><td class="n">'+brl(+p.valor||0)+'</td><td class="nw">'+(p.pedidoEm?new Date(+p.pedidoEm).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):'')+'</td><td>'+recSit(p)+'</td>'+(REC.adm?'<td>'+(recPodeCancelar(p)?'<button type="button" class="lnk" data-reccan="'+esc(p.id)+'">cancelar</button>':'')+'</td>':'')+'</tr>').join('')+'</tbody></table></div>'}
 function renderNfp(){const v=location.hash.slice(1),tol=nf0.format(((SG.meta&&SG.meta.tol)??0.05)*100);
   $('#nf_catl').hidden=v!=='ped-nf';
   $('#nf_tit').textContent='Notas Fiscais Pendentes'+(v==='nf-comb'?' – Combustíveis':v==='ag-pend'?' – Agregados e Materiais':'');
@@ -1159,6 +1193,7 @@ function renderNfp(){const v=location.hash.slice(1),tol=nf0.format(((SG.meta&&SG
   /* avisos */
   $('#nf_al').innerHTML='<button type="button" class="nal r'+(P.length?'':' zero')+'" data-det="sit:pend"><span class="ic" aria-hidden="true">!</span><span class="tx"><b>'+nf0.format(P.length)+(P.length===1?' nota fiscal sem pedido compatível':' notas fiscais sem pedido compatível')+'</b><span>'+(P.length?NFORD.filter(k=>cnt[k]).map(k=>NFS[k].l+': '+cnt[k]).join(' · ')+' · '+brl(sumV(P)):'Nenhuma nota precisa de saldo ou de novo pedido.')+'</span></span><span class="go">Ver notas →</span></button>'
     +'<button type="button" class="nal g'+(OK.length?'':' zero')+'" data-det="sit:COMPATIVEL"><span class="ic" aria-hidden="true">✓</span><span class="tx"><b>'+nf0.format(OK.length)+(OK.length===1?' nota fiscal com saldo para lançar':' notas fiscais com saldo para lançar')+'</b><span>'+(OK.length?'Pedido compatível com saldo disponível · '+brl(sumV(OK)):'Nenhuma nota pronta para lançamento.')+'</span></span><span class="go">Ver notas →</span></button>';
+  renderRecusas();
   /* filtro de situação */
   const segs=[['','Todas',B.length],['pend','Sem pedido compatível',P.length],['COMPATIVEL','Com saldo para lançar',OK.length]];
   $('#nf_seg').innerHTML=segs.map(([k,l,n])=>'<button type="button" data-sit="'+k+'" class="'+(NFP.sit===k?'on':'')+'" aria-pressed="'+(NFP.sit===k)+'">'+l+' <span>'+n+'</span></button>').join('');
@@ -1179,12 +1214,13 @@ function renderNfp(){const v=location.hash.slice(1),tol=nf0.format(((SG.meta&&SG
     else{L0=d.v==='pend'?P:OK;tit=(d.v==='pend'?'Notas fiscais sem pedido compatível':'Notas fiscais com saldo para lançar')+' · '+nf0.format(L0.length)}
     $('#nf_btit').textContent=tit;
     const L=L0.slice().sort((a,b)=>NFORD.indexOf(a.s)-NFORD.indexOf(b.s)||a.d.localeCompare(b.d)||a.nf.localeCompare(b.nf));NFP.cur=L;
-    $('#nf_t').innerHTML=L.length?'<thead><tr><th>Situação</th><th>Nota Fiscal</th><th>Fornecedor</th><th>Material</th><th class="n">Quantidade</th><th class="n">Valor Unit. NF</th><th class="n">Valor da NF</th><th>Pedido(s)</th><th>Motivo da Pendência</th></tr></thead><tbody>'
-      +L.map(r=>{const S2=NFS[r.s],p=nfPend(r);return '<tr class="'+(p?'alert':'')+'"><td><span class="nb '+S2.c+'">'+esc(S2.a)+'</span></td><td class="nw"><b>'+esc(r.nf)+'</b><span class="sub">'+br(r.d)+'</span></td><td>'+esc(r.f)+'</td><td>'+esc(r.m)+(r.prod&&norm(r.prod)!==norm(r.m)?'<span class="sub">Pedido: '+esc(r.prod)+'</span>':'')+'</td><td class="n">'+nf3.format(r.q)+' '+esc(r.u)+'</td><td class="n">'+brl(r.vu)+(r.vup!=null&&Math.abs(r.vup-r.vu)>0.005?'<span class="sub">contratado '+brl(r.vup)+'</span>':'')+'</td><td class="n">'+brl(r.vt)+'</td><td>'+(r.ped?esc(r.ped):'<span class="mut">–</span>')+'</td><td class="mot">'+esc(r.mot)+'</td></tr>'}).join('')+'</tbody>'
+    $('#nf_t').innerHTML=L.length?'<thead><tr><th>Situação</th><th>Nota Fiscal</th><th>Fornecedor</th><th>Material</th><th class="n">Quantidade</th><th class="n">Valor Unit. NF</th><th class="n">Valor da NF</th><th>Pedido(s)</th><th>Motivo da Pendência</th>'+(REC.adm||REC.ped.size?'<th>Recusa</th>':'')+'</tr></thead><tbody>'
+      +L.map((r,ri)=>{const S2=NFS[r.s],p=nfPend(r),rq=REC.ped.get(recId(r));return '<tr class="'+(p?'alert':'')+'"><td><span class="nb '+S2.c+'">'+esc(S2.a)+'</span></td><td class="nw"><b>'+esc(r.nf)+'</b><span class="sub">'+br(r.d)+'</span></td><td>'+esc(r.f)+'</td><td>'+esc(r.m)+(r.prod&&norm(r.prod)!==norm(r.m)?'<span class="sub">Pedido: '+esc(r.prod)+'</span>':'')+'</td><td class="n">'+nf3.format(r.q)+' '+esc(r.u)+'</td><td class="n">'+brl(r.vu)+(r.vup!=null&&Math.abs(r.vup-r.vu)>0.005?'<span class="sub">contratado '+brl(r.vup)+'</span>':'')+'</td><td class="n">'+brl(r.vt)+'</td><td>'+(r.ped?esc(r.ped):'<span class="mut">–</span>')+'</td><td class="mot">'+esc(r.mot)+'</td>'+(REC.adm||REC.ped.size?'<td>'+(rq?recSit(rq):REC.adm?'<button type="button" class="sm rbtn" data-rec="'+ri+'">Solicitar recusa</button>':'')+'</td>':'')+'</tr>'}).join('')+'</tbody>'
       :'<tbody><tr><td class="empty">Nenhuma nota fiscal nesta seleção.</td></tr></tbody>'}
   const m=SG.meta,g=m.gerado?new Date(m.gerado):null;
   $('#nf_info').textContent='Fonte: '+(m.nfArq||'NF_pendentes.xlsx')+' × base de pedidos'+(g&&!isNaN(g)?' · cruzamento de '+g.toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):'')+' · '+nf0.format(NFP.rows.length)+' itens de NF pendente analisados. Materiais agrupados por nome e unidade (unidades diferentes não são somadas); cada nota conta uma vez; o saldo de cada pedido é consumido na ordem da data das notas.'}
-$('#v-nfp').addEventListener('click',e=>{const b=e.target.closest('[data-det],[data-sit]');if(!b)return;
+$('#v-nfp').addEventListener('click',e=>{const rb=e.target.closest('[data-rec],[data-reccan]');if(rb){if(rb.dataset.rec!=null){const r=(NFP.cur||[])[+rb.dataset.rec];if(r)pedirRecusa(r)}else cancelarRecusa(rb.dataset.reccan);return}
+  const b=e.target.closest('[data-det],[data-sit]');if(!b)return;
   if(b.dataset.sit!=null){NFP.sit=b.dataset.sit;renderNfp();return}
   const [t,...r]=b.dataset.det.split(':'),val=r.join(':');NFP.det={t,v:val};renderNfp();$('#v-nfp').scrollIntoView({block:'start'})});
 $('#nf_voltar').onclick=()=>{NFP.det=null;renderNfp()};
@@ -1237,10 +1273,10 @@ document.addEventListener('click',e=>{const r=e.target.dataset&&e.target.dataset
     if(u){const me=String(u.email).toLowerCase();let L=[];try{const g=await db.doc('acesso/editores').get();L=g.exists?(g.data().emails||[]):[];ok=L.includes(me)}catch(e){}
       if(!ok){try{await db.doc('acesso/editores').set({emails:[...new Set([...L,me])]});ok=true}catch(e){}}
       if(!ok)toast('O e-mail '+u.email+' ainda não tem permissão para editar. Peça ao responsável para incluí-lo.')}
-    setRO(!ok);if(ok){loadEditores();setTimeout(syncEspelho,1500);setTimeout(syncAgregados,2500);setTimeout(syncSaldo,3500)}});
+    setRO(!ok);chkAdm();if(ok){loadEditores();setTimeout(syncEspelho,1500);setTimeout(syncAgregados,2500);setTimeout(syncSaldo,3500)}});
   db.collection('veiculos').limit(2000).onSnapshot(s=>{S.veic=new Map(s.docs.map(d=>[d.id,d.data()]));render()},()=>{});
   db.collection('config').limit(20).onSnapshot(s=>{const g=s.docs.find(d=>d.id==='geral');S.tol=+(g&&g.data().tolConsumo)||20;$$('.tolv').forEach(e=>e.textContent=S.tol);render()},()=>{});
-  subMat();subSaldo();db.doc('planilha/espelho').onSnapshot(g=>{if(g.exists){const e=g.data();UPD.abs=Date.parse(e.gerado||e.aplicado||'')||+e.aplicadoEm||0;renderUpd()}},()=>{});
+  subMat();subSaldo();subRecusas();db.doc('planilha/espelho').onSnapshot(g=>{if(g.exists){const e=g.data();UPD.abs=Date.parse(e.gerado||e.aplicado||'')||+e.aplicadoEm||0;renderUpd()}},()=>{});
   db.collection('obras').limit(1000).onSnapshot(s=>{S.obras=s.docs.map(d=>({id:d.id,...d.data()}));render()},()=>{});
   setPreset(pre)})();
 }

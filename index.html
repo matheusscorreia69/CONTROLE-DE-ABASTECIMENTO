@@ -440,7 +440,7 @@ const obraOf=r=>r.obra||'Sem obra';
 const isGal=t=>norm(t).startsWith('GALAO');
 const respAt=(v,d)=>{if(!v)return '';const h=(v.respHist||[]).filter(x=>x&&x.ate).sort((a,b)=>a.ate.localeCompare(b.ate));if(d){const e=h.find(x=>d<=x.ate);if(e)return e.responsavel||''}return v.responsavel||''};
 const respOf=r=>isGal(r.tipo)?'GALÃO':respAt(S.veic.get(keyPl(r.placa)),r.data)||r.responsavel||'Sem responsável';
-function fillSel(id,vals,lbl){const el=$('#'+id),cur=el.value;el.innerHTML='<option value="">'+lbl+'</option>'+[...new Set(vals.filter(Boolean))].sort().map(v=>'<option>'+esc(v)+'</option>').join('');el.value=cur}
+function fillSel(id,vals,lbl){const el=$('#'+id),cur=el.value;el.innerHTML='<option value="">'+lbl+'</option>'+[...new Set(vals.filter(Boolean))].sort().map(v=>'<option>'+esc(v)+'</option>').join('');el.value=cur;if(el.value!==cur)el.value=''}
 function filtered(){const q=norm($('#x_q').value);return S.recs.filter(r=>{for(const k in fx){const v=$('#'+fx[k]).value;if(v&&(k==='obra'?obraOf(r):k==='responsavel'?respOf(r):r[k]||'')!==v)return false}return !q||norm([r.nf,r.obs,r.placa,r.motorista,r.fornecedor,r.obra,r.responsavel].join(' ')).includes(q)})}
 
 /* ---------- Consumo ---------- */
@@ -463,7 +463,8 @@ function consumo(list){const by={};[...list].filter(r=>!isGal(r.tipo)).sort((a,b
 function render(){const v=location.hash.slice(1)||'lancar';refreshLists();if(v==='lancar')renderLancar();else if(PV.includes(v))renderPainel();else if(v==='registros')renderReg();else if(v==='frota')renderFrota();else if(v==='planilha'){renderPlan();renderCorrBox()}else if(v==='controle')renderCtl();else if(v.startsWith('ag'))renderMat();else if(v==='avisos'){renderAv();renderPend()}badge()}
 function refreshLists(){const R=S.recs,V=[...S.veic.values()];const opt=a=>[...new Set(a.filter(Boolean))].sort().map(x=>'<option value="'+esc(x)+'"></option>').join('');
   $('#dl-obras').innerHTML=opt(S.obras.filter(o=>o.ativa!==false).map(o=>o.nome).concat(R.map(r=>r.obra)));$('#dl-placas').innerHTML=opt(V.map(v=>v.placa).concat(R.map(r=>r.placa)));$('#dl-forn').innerHTML=opt(R.map(r=>r.fornecedor));$('#dl-mot').innerHTML=opt(R.map(r=>r.motorista));$('#dl-emp').innerHTML=opt(V.map(v=>v.empresa).concat(R.map(r=>r.empresa)));$('#dl-resp').innerHTML=opt(V.map(v=>v.responsavel).concat(R.map(r=>r.responsavel)));
-  fillSel('x_obra',R.map(obraOf),'Todas');fillSel('x_placa',R.map(r=>r.placa),'Todos');fillSel('x_tipo',R.map(r=>r.tipo),'Todos');fillSel('x_prod',R.map(r=>r.produto),'Todos');fillSel('x_mot',R.map(r=>r.motorista),'Todos');fillSel('x_forn',R.map(r=>r.fornecedor),'Todos');fillSel('x_resp',R.map(respOf),'Todos')}
+  fillSel('x_forn',R.map(r=>r.fornecedor),'Todos');{const fo=$('#x_forn').value,RF=fo?R.filter(r=>(r.fornecedor||'')===fo):R;/* regra: com fornecedor escolhido, os outros filtros listam só o que ele tem */
+  fillSel('x_obra',RF.map(obraOf),'Todas');fillSel('x_placa',RF.map(r=>r.placa),'Todos');fillSel('x_tipo',RF.map(r=>r.tipo),'Todos');fillSel('x_prod',RF.map(r=>r.produto),'Todos');fillSel('x_mot',RF.map(r=>r.motorista),'Todos');fillSel('x_resp',RF.map(respOf),'Todos')}}
 function bars(el,rows,fmt){const mx=Math.max(...rows.map(r=>r[1]),0);$(el).innerHTML=rows.length?rows.map(([l,v,s])=>'<div class="r"><span class="l" title="'+esc(l)+'">'+esc(l)+'</span><span class="t"><i style="width:'+(mx?v/mx*100:0)+'%"></i></span><span class="n">'+fmt(v)+(s?' <span class="mut small">'+esc(s)+'</span>':'')+'</span></div>').join(''):'<div class="empty">Sem dados no filtro.</div>'}
 const RS={sel:new Set(),all:[]};
 function rlist(){const q=norm($('#rq').value);$('#rlist').innerHTML=RS.all.filter(n=>!q||norm(n).includes(q)).map(n=>'<label class="chk" style="min-height:36px"><input type="checkbox" value="'+esc(n)+'"'+(RS.sel.has(n)?' checked':'')+'> '+esc(n)+'</label>').join('')||'<span class="mut small">Nenhum nome.</span>'}
@@ -855,7 +856,8 @@ function matGroups(L,k){const val=L.reduce((a,r)=>a+(r.v||0),0);const out=GRP.ma
     return h+'</div>'}).join('');return out?'<div class="ggrid">'+out+'</div>':'<div class="empty">Sem dados no filtro.</div>'}
 function barsH(rows,fmt){const d=document.createElement('div');d.className='bars';d.id='tmpb';document.body.append(d);bars('#tmpb',rows,fmt);d.remove();d.removeAttribute('id');return d.outerHTML}
 function renderMat(){const v=location.hash.slice(1)||'agregados';if(v==='ag-saldo')return renderSaldo();
-  fillSel('m_obra',M.rows.map(r=>r.obra),'Todas as obras');fillSel('m_forn',M.rows.map(r=>r.f),'Todos os fornecedores');fillSel('m_mat',M.rows.map(r=>r.mat),'Todos os materiais');{const el=$('#m_cls'),cur=el.value;el.innerHTML='<option value="">Todas</option>'+CLS.map(c=>'<option>'+c+'</option>').join('');el.value=cur}fillSel('m_transp',M.rows.map(trOf),'Todas as transportadoras');
+  fillSel('m_forn',M.rows.map(r=>r.f),'Todos os fornecedores');const mfo=$('#m_forn').value,MR=mfo?M.rows.filter(r=>r.f===mfo):M.rows;/* regra: com fornecedor escolhido, os outros filtros listam só o que ele tem */
+  fillSel('m_obra',MR.map(r=>r.obra),'Todas as obras');fillSel('m_mat',MR.map(r=>r.mat),'Todos os materiais');{const el=$('#m_cls'),cur=el.value,cs=CLS.filter(c=>!mfo||MR.some(r=>r.cls===c||r.grp===c));el.innerHTML='<option value="">Todas</option>'+cs.map(c=>'<option>'+c+'</option>').join('');el.value=cs.includes(cur)?cur:''}fillSel('m_transp',MR.map(trOf),'Todas as transportadoras');
   const io=$('#m_iobra');if(io&&document.activeElement!==io){const cur=io.value||(()=>{try{return localStorage.getItem('abs_matobra')||OBRA_PADRAO}catch(e){return OBRA_PADRAO}})();io.innerHTML=matObras().map(o=>'<option>'+esc(o)+'</option>').join('');io.value=matObras().includes(cur)?cur:OBRA_PADRAO}
   $('#m_impbox').hidden=S.canW!==true;$('#m_ro').hidden=S.canW===true;
   const act=[['m_obra','Obra'],['m_forn','Fornecedor'],['m_cls','Classificação'],['m_mat','Material'],['m_transp','Transportadora']].filter(([id])=>$('#'+id).value).map(([id,l])=>l+': <b>'+esc($('#'+id).value)+'</b>');if($('#m_q').value)act.push('Busca: <b>'+esc($('#m_q').value)+'</b>');$('#m_fon').hidden=!act.length;$('#m_fontx').innerHTML='Filtrando · '+act.join(' · ');
@@ -946,11 +948,12 @@ function sgBase(){const mat=$('#sg_mat').value;return SG.rows.filter(r=>!mat||(m
 function sgFiltered(){const ped=$('#sg_ped').value.replace(/\D/g,''),un=$('#sg_un').value,fo=$('#sg_forn').value,st=$('#sg_st').value,d=$('#sg_disp').value;
   return sgBase().filter(r=>(!ped||r.p.includes(ped))&&(!un||r.u===un)&&(!fo||r.f===fo)&&(!st||r.st===st)&&(!d||(d==='com'?r.disp:d==='min'?r.peq:r.sq<=0)))}
 function sgQ(v,u){return nf3.format(v||0)+' '+u}
-function sgMatSel(){const el=$('#sg_mat'),cur=el.value,by={};SG.rows.forEach(r=>{(by[r.cat]=by[r.cat]||new Set()).add(r.tp)});
+function sgMatSel(){const el=$('#sg_mat'),cur=el.value,by={},fo=$('#sg_forn').value;SG.rows.filter(r=>!fo||r.f===fo).forEach(r=>{(by[r.cat]=by[r.cat]||new Set()).add(r.tp)});
   el.innerHTML='<option value="">TODOS OS MATERIAIS</option>'+SGCAT.filter(c=>by[c]).map(c=>'<optgroup label="'+c+'"><option value="cat:'+c+'">Todos – '+c.toLowerCase()+'</option>'+[...by[c]].sort().map(t=>'<option value="'+esc(t)+'">'+esc(t)+'</option>').join('')+'</optgroup>').join('');
   el.value=[...el.options].some(o=>o.value===cur)?cur:''}
 function renderSaldo(){const fin=SG.modo==='v';$$('#sg_modo button').forEach(b=>{b.classList.toggle('on',b.dataset.m===SG.modo);b.setAttribute('aria-pressed',b.dataset.m===SG.modo)});
-  sgMatSel();fillSel('sg_un',SG.rows.map(r=>r.u),'Todas');fillSel('sg_forn',SG.rows.map(r=>r.f),'Todos');
+  fillSel('sg_forn',SG.rows.map(r=>r.f),'Todos');sgMatSel();{const fo=$('#sg_forn').value,RF=fo?SG.rows.filter(r=>r.f===fo):SG.rows;/* regra: com fornecedor escolhido, os outros filtros listam só o que ele tem */
+  fillSel('sg_un',RF.map(r=>r.u),'Todas');const el=$('#sg_st'),cur=el.value,sts=['UTILIZÁVEL','NÃO UTILIZÁVEL'].filter(x=>!fo||RF.some(r=>r.st===x));el.innerHTML='<option value="">Todos</option>'+sts.map(x=>'<option>'+x+'</option>').join('');el.value=sts.includes(cur)?cur:''}
   $('#sg_impbox').hidden=S.canW!==true;
   const T=$('#sg_t');
   if(!SG.rows.length){$('#sg_ind').innerHTML='';$('#sg_cnt').innerHTML='';T.innerHTML='';$('#sg_mais').hidden=true;$('#sg_info').innerHTML='<span class="empty" style="display:block">Ainda não há saldos no site. Eles chegam com a rotina diária de saldos'+(S.canW===true?' ou pela importação abaixo':'')+'.</span>';return}

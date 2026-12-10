@@ -1110,7 +1110,7 @@ function renderPedImp(){$('#sg_impbox').hidden=S.canW!==true;$('#sg_ro').hidden=
 function sgLoad(x){let J=null;try{J=JSON.parse(x.json||'[]')}catch(e){}const L=Array.isArray(J)?J:(J&&J.itens)||[],tol=x.tol==null?0.05:+x.tol;
   const nfOk=!!(J&&!Array.isArray(J)&&Array.isArray(J.nfs));SG.meta={gerado:x.gerado||'',tol,arquivo:x.arquivo||'',nfArq:(J&&J.nf_arquivo)||'',nfOk};
   SG.rows=L.map(r=>sgRow(r,tol)).sort((a,b)=>(b.disp-a.disp)||a.f.localeCompare(b.f)||a.m.localeCompare(b.m)||a.p.localeCompare(b.p)||String(a.i).localeCompare(String(b.i)));
-  NFP.rows=nfOk?J.nfs.map(nfRow):[];UPD.ped=Date.parse(x.gerado||'')||+x.atualizadoEm||0;
+  NFP.all=nfOk?J.nfs.map(nfRow):[];nfAplicarRecusas();UPD.ped=Date.parse(x.gerado||'')||+x.atualizadoEm||0;
   const v=location.hash.slice(1);if(v==='pedidos')renderSaldo();else if(VSEC[v])renderNfp();renderNfStrip()}
 function subSaldo(){S.db.doc('planilha/saldo_geral').onSnapshot(g=>{if(g.exists)sgLoad(g.data())},()=>{})}
 async function syncSaldo(){if(SG.syncing||!S.db||S.canW!==true)return;SG.syncing=true;
@@ -1128,7 +1128,7 @@ $('#sg_xlsx').onclick=()=>loadXL().then(X=>{const L=sgFiltered(),wb=X.utils.book
    A rotina de saldos cruza a NF_pendentes.xlsx com TODOS os itens dos pedidos (saldos_cruzamento.classificar_nf_site):
    fornecedor (CNPJ), material, unidade de medida, valor unitário (NF até o contratado + tolerância) e saldo, consumindo o saldo
    na ordem da data (a mesma quantidade não é usada por duas notas; linhas repetidas contam uma vez). O site só exibe o resultado. */
-const NFP={rows:[],sit:'',det:null,v:'',cur:null};
+const NFP={all:[],rows:[],sit:'',det:null,v:'',cur:null};/* all: tudo que veio do computador; rows: sem as NF com recusa já solicitada (rascunho criado) */
 /* 09/12/2026: agrupamento por material + unidade (nunca soma unidades diferentes). Nomes do mesmo material
    vindos de fornecedores diferentes são juntados ("Pedrisco - Pedrisco" = "PEDRISCO", "PEDRA BRITA 1" = "BRITA 1"). */
 function nfMatKey(m){let t=norm(m).replace(/\bSEM REVEST(IMENTO)?\b/g,' ').replace(/\bALCOOL\b/g,'ETANOL').replace(/\s+/g,' ').trim();
@@ -1162,10 +1162,13 @@ function nfGroups(L,key,mk){const G=new Map();L.forEach(r=>{const k=key(r);let o
    A situação volta por entrada_recusa/<código> e, com o administrador no site, é copiada para cada pedido. */
 const REC={adm:false,ped:new Map(),unsubLoc:null,visto:0};
 const recId=r=>(r.cnpj||slug(r.f))+'_'+(String(r.nf).replace(/\D/g,'').replace(/^0+(?=\d)/,'')||slug(r.nf));
-const recCls=s=>/enviado|conclu/i.test(s||'')&&!/aguardando/i.test(s||'')?'ok':/erro|não encontr|nao encontr|falh/i.test(s||'')?'er':'';
+const recCls=s=>/enviado|conclu|^rascunho/i.test(s||'')&&!/aguardando/i.test(s||'')?'ok':/erro|não encontr|nao encontr|falh/i.test(s||'')?'er':'';
 const recSit=p=>'<span class="rsit '+recCls(p.situacao)+'">'+esc(p.situacao||'aguardando o computador')+'</span>';
-const recPodeCancelar=p=>REC.adm;const recErro=p=>/^erro/i.test(p.situacao||'');
-function subRecusas(){if(!S.db)return;S.db.collection('recusa_nf').limit(500).onSnapshot(s=>{REC.ped=new Map(s.docs.filter(d=>!d.id.startsWith('_')).map(d=>[d.id,{id:d.id,...d.data()}]));const a=s.docs.find(d=>d.id==='_atualizar');REC.atu=a?a.data():null;renderAtu();if(VSEC[location.hash.slice(1)])renderNfp()},()=>{})}
+const recPodeCancelar=p=>REC.adm;
+/* 10/12/2026: NF com recusa feita (rascunho criado ou e-mail enviado) sai das NF pendentes do site. Cancelar o pedido devolve a nota. */
+const recFeita=p=>!!p&&/^(rascunho|e-mail enviado|enviado)/i.test(p.situacao||'');
+function nfAplicarRecusas(){NFP.rows=NFP.all.filter(r=>!recFeita(REC.ped.get(recId(r))))}const recErro=p=>/^erro/i.test(p.situacao||'');
+function subRecusas(){if(!S.db)return;S.db.collection('recusa_nf').limit(500).onSnapshot(s=>{REC.ped=new Map(s.docs.filter(d=>!d.id.startsWith('_')).map(d=>[d.id,{id:d.id,...d.data()}]));const a=s.docs.find(d=>d.id==='_atualizar');REC.atu=a?a.data():null;renderAtu();nfAplicarRecusas();const v=location.hash.slice(1);if(VSEC[v])renderNfp();else if(v==='pedidos')renderSaldo();renderNfStrip()},()=>{})}
 async function chkAdm(){REC.adm=false;if(REC.unsubLoc){REC.unsubLoc();REC.unsubLoc=null}
   if(S.db&&S.uid){try{await S.db.doc('adm/painel').get();REC.adm=true}catch(e){}}
   renderAtu();if(REC.adm)REC.unsubLoc=S.db.collection('entrada_recusa').limit(5).onSnapshot(s=>{const x=s.docs.map(d=>d.data()).filter(d=>d.json&&d.gerado).sort((a,b)=>String(b.gerado).localeCompare(String(a.gerado)))[0];if(!x)return;REC.visto=Date.parse(x.gerado)||0;try{const J0=JSON.parse(x.json||'{}');REC.atuSit=J0&&J0._atualizar&&Date.parse(x.gerado)>(+(REC.atu&&REC.atu.pedidoEm)||0)?J0._atualizar.situacao:''}catch(e){}renderAtu();if(VSEC[location.hash.slice(1)])renderRecusas();let J={};try{J=JSON.parse(x.json)}catch(e){return}
@@ -1176,7 +1179,7 @@ async function pedirRecusa(r){if(!REC.adm||!S.db)return;const id=recId(r),L=NFP.
   try{await S.db.doc('recusa_nf/'+id).set({nf:r.nf,cnpj:r.cnpj||'',fornecedor:r.f,data:r.d,valor:+v.toFixed(2),materiais:[...new Set(L.map(x=>x.m))].join(', ').slice(0,300),pedidoPor:S.uid||'',pedidoEm:Date.now(),situacao:'aguardando o computador',situacaoEm:Date.now()});
     toast('Recusa da NF '+r.nf+' solicitada. O computador começa em até 30 segundos.')}catch(e){toast(errMsg(e))}}
 async function refazerRecusa(id){const p=REC.ped.get(id);if(!p||!REC.adm)return;try{const t=Date.now();await S.db.doc('recusa_nf/'+id).update({pedidoEm:t,situacao:'aguardando o computador',situacaoEm:t});toast('Pedido da NF '+p.nf+' enviado de novo ao painel.')}catch(e){toast(errMsg(e))}}
-async function cancelarRecusa(id){const p=REC.ped.get(id);if(!p||!recPodeCancelar(p))return;if(!await ask('Cancelar o pedido de recusa da NF '+p.nf+' de '+p.fornecedor+'? Ele sai da lista do site. Se o rascunho já foi criado no Outlook, apague-o lá também.'))return;
+async function cancelarRecusa(id){const p=REC.ped.get(id);if(!p||!recPodeCancelar(p))return;if(!await ask('Cancelar o pedido de recusa da NF '+p.nf+' de '+p.fornecedor+'? A nota volta para a lista de NF pendentes. Se o rascunho já foi criado no Outlook, apague-o lá também.'))return;
   try{await S.db.doc('recusa_nf/'+id).delete();toast('Pedido de recusa cancelado.')}catch(e){toast(errMsg(e))}}
 function renderAtu(){const b=$('#b_atu'),st=$('#atu_st');if(!b)return;b.hidden=!REC.adm;st.hidden=!REC.adm;if(!REC.adm)return;
   const p=REC.atu&&+REC.atu.pedidoEm,sit=REC.atuSit||'',rod=/^atualizando/i.test(sit),esperando=p&&!sit&&Date.now()-p<10*6e4;
@@ -1186,10 +1189,10 @@ $('#b_atu').onclick=async()=>{if(!REC.adm||!S.db)return;if(!await ask('Atualizar
   try{await S.db.doc('recusa_nf/_atualizar').set({tipo:'atualizar',pedidoEm:Date.now(),pedidoPor:S.uid||''});REC.atuSit='';toast('Atualização pedida. O computador começa em até 30 segundos.');renderAtu()}catch(e){toast(errMsg(e))}};
 function recVisto(){if(!REC.visto)return '<b>O computador ainda não verificou os pedidos.</b> Abra o painel da automação (ou clique duas vezes em Vigia_Site.vbs) no computador.';const m=(Date.now()-REC.visto)/6e4,h=new Date(REC.visto).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});return m>2?'<b>Computador sem verificar desde '+h+'.</b> Abra o painel da automação (ou clique duas vezes em Vigia_Site.vbs) no computador.':'Computador ativo (última verificação às '+h+').'}
 const recAcoes=p=>(recErro(p)?'<button type="button" class="sm rbtn" data-recre="'+esc(p.id)+'">Tentar de novo</button> ':'')+'<button type="button" class="sm rbtn" data-reccan="'+esc(p.id)+'">Cancelar pedido</button>';
-function renderRecusas(){const el=$('#nf_rec');if(!el)return;const area=nfArea(),ids=new Set(NFP.rows.filter(r=>!area||r.area===area).map(recId));
-  const L=[...REC.ped.values()].filter(p=>!area||ids.has(p.id)||!NFP.rows.some(r=>recId(r)===p.id)).sort((a,b)=>(+b.pedidoEm||0)-(+a.pedidoEm||0));
+function renderRecusas(){const el=$('#nf_rec');if(!el)return;const area=nfArea(),ids=new Set(NFP.all.filter(r=>!area||r.area===area).map(recId));
+  const L=[...REC.ped.values()].filter(p=>!area||ids.has(p.id)||!NFP.all.some(r=>recId(r)===p.id)).sort((a,b)=>(+b.pedidoEm||0)-(+a.pedidoEm||0));
   if(!L.length){el.hidden=true;el.innerHTML='';return}el.hidden=false;
-  el.innerHTML='<h3>Recusas de NF solicitadas pelo site ('+L.length+')</h3><p class="small mut">O computador baixa a DANFE no TOTVS e cria o rascunho no Outlook para a Central. O envio é sempre feito por você.'+(REC.adm?' '+recVisto():'')+'</p><div class="scroll"><table><thead><tr><th>Nota Fiscal</th><th>Fornecedor</th><th class="n">Valor</th><th>Solicitada em</th><th>Situação</th>'+(REC.adm?'<th></th>':'')+'</tr></thead><tbody>'
+  el.innerHTML='<h3>Recusas de NF solicitadas pelo site ('+L.length+')</h3><p class="small mut">O computador baixa a DANFE no TOTVS e cria o rascunho no Outlook para a Central. O envio é sempre feito por você. Quando o rascunho é criado, a nota sai da lista de NF pendentes do site e da planilha; cancelar o pedido devolve a nota.'+(REC.adm?' '+recVisto():'')+'</p><div class="scroll"><table><thead><tr><th>Nota Fiscal</th><th>Fornecedor</th><th class="n">Valor</th><th>Solicitada em</th><th>Situação</th>'+(REC.adm?'<th></th>':'')+'</tr></thead><tbody>'
     +L.map(p=>'<tr><td class="nw"><b>'+esc(p.nf)+'</b>'+(p.data?'<span class="sub">'+br(p.data)+'</span>':'')+'</td><td>'+esc(p.fornecedor||'')+'</td><td class="n">'+brl(+p.valor||0)+'</td><td class="nw">'+(p.pedidoEm?new Date(+p.pedidoEm).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):'')+'</td><td>'+recSit(p)+'</td>'+(REC.adm?'<td class="nw">'+recAcoes(p)+'</td>':'')+'</tr>').join('')+'</tbody></table></div>'}
 function renderNfp(){const v=location.hash.slice(1),tol=nf0.format(((SG.meta&&SG.meta.tol)??0.05)*100);
   $('#nf_catl').hidden=v!=='ped-nf';

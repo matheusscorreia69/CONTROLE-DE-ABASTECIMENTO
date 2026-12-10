@@ -274,6 +274,7 @@ main{padding-top:20px}
     <dl class="kv" id="c_kv"></dl>
     <p class="small" id="c_msg" style="margin:12px 0 0"></p>
   </div>
+  <div class="sec" id="histpl" style="margin-top:28px" hidden></div>
   <div class="sec" style="margin-top:28px"><h3>Últimos lançamentos</h3><div id="ultimos"></div></div>
 </aside>
 </div>
@@ -662,18 +663,26 @@ const F=k=>$('#f_'+k);
 function calc(src){const l=num(F('litros').value),p=num(F('preco').value),t=num(F('total').value);if(src==='total'){if(l&&t)F('preco').value=nf3.format(t/l).replace(/\./g,'')}else if(l&&p)F('total').value=nf2.format(l*p).replace(/\./g,'');conf()}
 F('litros').oninput=()=>calc('l');F('preco').oninput=()=>calc('p');F('total').oninput=()=>calc('total');F('km').oninput=conf;F('hor').oninput=conf;
 let lastReads=[],lastPl='';
-async function loadLast(){const p=up(F('placa').value);if(p===lastPl)return;lastPl=p;lastReads=[];conf();if(!p||!S.db)return;try{const s=await S.db.collection('abastecimentos').where('placa','==',p).get();if(up(F('placa').value)!==p)return;lastReads=s.docs.map(d=>({id:d.id,...d.data()})).filter(r=>r.id!==S.editId).sort((a,b)=>(b.data+(b.hora||'')).localeCompare(a.data+(a.hora||''))).slice(0,6);conf()}catch(e){}}
+async function loadLast(){const p=up(F('placa').value);if(p===lastPl)return;lastPl=p;lastReads=[];conf();if(!p||!S.db)return;try{const s=await S.db.collection('abastecimentos').where('placa','==',p).get();if(up(F('placa').value)!==p)return;lastReads=s.docs.map(d=>({id:d.id,...d.data()})).filter(r=>r.id!==S.editId).sort((a,b)=>(b.data+(b.hora||'')).localeCompare(a.data+(a.hora||'')));conf()}catch(e){}}
 F('placa').addEventListener('change',()=>{const v=S.veic.get(keyPl(F('placa').value));if(v){[['tipo','tipo'],['emp','empresa'],['vp','vp'],['obra','obraPadrao']].forEach(([f,k])=>{if(!F(f).value&&v[k])F(f).value=v[k]});const rr=respAt(v,F('data').value);if(!F('resp').value&&rr)F('resp').value=rr}loadLast()});
 F('placa').addEventListener('blur',loadLast);
 function galUI(){const g=isGal(F('tipo').value);$('#lb_km').hidden=g;$('#lb_hor').hidden=g;if(g){F('km').value='';F('hor').value=''}}
 F('tipo').addEventListener('input',()=>{galUI();conf()});
 function conf(){galUI();const l=num(F('litros').value),t=num(F('total').value),km=num(F('km').value),h=num(F('hor').value);$('#c_total').textContent=brl(t);const kv=[];let msg='';
   if(l)kv.push(['Litros',nf2.format(l)+' L']);if(l&&t)kv.push(['Preço por litro','R$ '+nf3.format(t/l)]);
-  const d=F('data').value;const prev=lastReads.filter(r=>!d||r.data<=d);const pk=prev.find(r=>r.km>0),ph=prev.find(r=>r.horimetro>0);
-  if(pk){kv.push(['Último hodômetro',nf0.format(pk.km)+' km ('+br(pk.data)+')']);if(km){const dd=km-pk.km;if(dd<0)msg='<span class="warn">Hodômetro menor que a última leitura. Confira antes de salvar.</span>';else{kv.push(['Rodou desde então',nf0.format(dd)+' km']);if(l&&dd)kv.push(['Consumo',nf2.format(dd/l)+' km/L'])}}}
+  const d=F('data').value;const prev=lastReads.filter(r=>!d||r.data<=d);const pk=prev.find(r=>r.km>0),ph=prev.find(r=>r.horimetro>0);const nk=d?[...lastReads].reverse().find(r=>r.data>d&&r.km>0):null;
+  if(pk){kv.push(['Último hodômetro',nf0.format(pk.km)+' km ('+br(pk.data)+')']);if(km){const dd=km-pk.km;if(dd<0)msg='<span class="warn">Hodômetro menor que a leitura anterior ('+nf0.format(pk.km)+' km em '+br(pk.data)+'). Confira antes de salvar.</span>';else{kv.push(['Rodou desde então',nf0.format(dd)+' km']);if(l&&dd)kv.push(['Consumo',nf2.format(dd/l)+' km/L'])}}}
+  if(nk){kv.push(['Próximo hodômetro',nf0.format(nk.km)+' km ('+br(nk.data)+')']);if(km&&km>nk.km&&!msg)msg='<span class="warn">Hodômetro maior que a leitura seguinte ('+nf0.format(nk.km)+' km em '+br(nk.data)+'). Confira antes de salvar.</span>'}
   if(ph){kv.push(['Último horímetro',nf1.format(ph.horimetro)+' h ('+br(ph.data)+')']);if(h){const dh=h-ph.horimetro;if(dh<0)msg='<span class="warn">Horímetro menor que a última leitura. Confira antes de salvar.</span>';else{kv.push(['Trabalhou desde então',nf1.format(dh)+' h']);if(l&&dh)kv.push(['Consumo',nf2.format(l/dh)+' L/h'])}}}
   if(!pk&&!ph&&F('placa').value&&!msg&&!isGal(F('tipo').value))msg='<span class="mut">Primeiro abastecimento desta placa no banco: o consumo aparece a partir do próximo.</span>';
-  $('#c_kv').innerHTML=kv.map(([a,b])=>'<dt>'+a+'</dt><dd>'+esc(b)+'</dd>').join('');$('#c_msg').innerHTML=msg}
+  $('#c_kv').innerHTML=kv.map(([a,b])=>'<dt>'+a+'</dt><dd>'+esc(b)+'</dd>').join('');$('#c_msg').innerHTML=msg;renderHistPl()}
+/* histórico da placa no formulário: leituras antes e depois da data, com a linha em edição destacada */
+function renderHistPl(){const box=$('#histpl');if(!box)return;const pl=up(F('placa').value);if(!pl||!lastReads.length||isGal(F('tipo').value)){box.hidden=true;return}
+  const d=F('data').value||'9999',cur={id:'_cur',data:d,km:num(F('km').value),horimetro:num(F('hor').value),litros:num(F('litros').value),motorista:up(F('mot').value),_cur:1};
+  const asc=[...lastReads].reverse(),bef=asc.filter(r=>r.data<=d).slice(-6),aft=asc.filter(r=>r.data>d).slice(0,3),L=[...bef,cur,...aft];
+  let pk=null;const rows=L.map(r=>{let dd='',kl='';if(r.km>0){if(pk!=null){dd=r.km-pk;if(dd>0&&r.litros)kl=nf2.format(dd/r.litros)}pk=r.km}
+    return '<tr'+(r._cur?' style="background:var(--brtint);font-weight:700"':'')+'><td class="nw">'+br(r.data).slice(0,5)+(r._cur?' <span class="small">(este)</span>':'')+'</td><td class="n">'+(r.km?nf0.format(r.km):(r.horimetro?nf1.format(r.horimetro)+' h':'—'))+'</td><td class="n'+(dd!==''&&dd<0?' warn':'')+'">'+(dd===''?'':(dd>0?'+':'')+nf0.format(dd))+'</td><td class="n">'+(r.litros?nf1.format(r.litros):'')+'</td><td class="n">'+kl+'</td><td class="small">'+esc(String(r.motorista||'').split(' ').slice(0,2).join(' '))+'</td></tr>'}).join('');
+  box.hidden=false;box.innerHTML='<h3>Histórico da placa '+esc(pl)+'</h3><table class="small"><thead><tr><th>Data</th><th class="n">KM</th><th class="n">Rodou</th><th class="n">Litros</th><th class="n">km/L</th><th>Motorista</th></tr></thead><tbody>'+rows+'</tbody></table><p class="small mut" style="margin:6px 0 0">'+lastReads.length+' abastecimento(s) desta placa no banco. Use as leituras anteriores e seguintes para conferir o hodômetro.</p>'}
 function renderLancar(){if(!F('data').value)F('data').value=today();conf();const L=[...S.recs].sort((a,b)=>(b.criadoEm||0)-(a.criadoEm||0)).slice(0,6);$('#ultimos').innerHTML=L.length?'<table><tbody>'+L.map(r=>'<tr><td class="nw">'+br(r.data)+'</td><td><b>'+esc(r.placa)+'</b><br><span class="small mut">'+esc(obraOf(r))+'</span></td><td class="n">'+nf1.format(r.litros||0)+' L<br><span class="small mut">'+brl(r.valorTotal)+'</span></td></tr>').join('')+'</tbody></table>':'<div class="empty">Nenhum lançamento no período.</div>'}
 
 let foto=null;
@@ -694,7 +703,8 @@ $('#frm').onsubmit=async e=>{e.preventDefault();const r=readForm(),er=[];if(!r.d
     else{id=recKey(r);const ex=await S.db.doc('abastecimentos/'+id).get();if(ex.exists)id=id+'-'+now.toString(36);body={...r,fotoId:r.fotoId||'',origem:'site',criadoPor:S.uid||'',criadoEm:now}}
     await S.db.doc('abastecimentos/'+id).set(body);
     if(r.obra&&!S.obras.some(o=>up(o.nome)===r.obra))S.db.doc('obras/'+slug(r.obra)).set({nome:r.obra,codigo:'',local:'',ativa:true}).catch(()=>{});
-    const v=S.veic.get(keyPl(r.placa));if(!v)S.db.doc('veiculos/'+keyPl(r.placa)).set({placa:r.placa,tipo:r.tipo,empresa:r.empresa,responsavel:r.responsavel,vp:r.vp,obraPadrao:r.obra,modelo:'',marca:'',ano:'',municipio:'',uf:'',obs:''}).catch(()=>{});
+    const v=S.veic.get(keyPl(r.placa));if(!v&&keyPl(r.placa)&&!isGal(r.tipo)&&await ask('A placa '+r.placa+' não está cadastrada na frota. Cadastrar como veículo novo? Se for erro de digitação, clique em Cancelar e corrija a placa.'))S.db.doc('veiculos/'+keyPl(r.placa)).set({placa:r.placa,tipo:r.tipo,empresa:r.empresa,responsavel:r.responsavel,vp:r.vp,obraPadrao:r.obra,modelo:'',marca:'',ano:'',municipio:'',uf:'',obs:''}).catch(()=>{});
+    if(S.editId){const o=S.editOrig||{},ko=keyPl(o.placa),kn=keyPl(r.placa);if(ko&&kn&&ko!==kn){const OT=S.recs.filter(x=>x.id!==id&&keyPl(x.placa)===ko);if(OT.length&&await ask('Há mais '+OT.length+' abastecimento(s) com a placa '+o.placa+' no período (NF '+OT.slice(0,6).map(x=>x.nf||'sem NF').join(', ')+(OT.length>6?'…':'')+'). Trocar todos para '+r.placa+' também?')){const old=OT.map(x=>[x.id,{placa:x.placa,placaOriginal:x.placaOriginal||'',alteracoes:x.alteracoes||{},syncPlanilha:x.syncPlanilha||''}]);try{for(const x of OT)await S.db.doc('abastecimentos/'+x.id).update({...chg(x,{placa:r.placa}),placaOriginal:x.placaOriginal||x.placa,editadoPor:S.uid||'',editadoEm:now});toast(OT.length+' outro(s) abastecimento(s) trocados para '+r.placa+'.',async()=>{for(const [i2,b2] of old)await S.db.doc('abastecimentos/'+i2).update(b2);toast('Troca desfeita.')})}catch(err){toast(errMsg(err))}}}}
     const was=S.editId;clearForm(!was);$('#conf').classList.remove('flash');void $('#conf').offsetWidth;$('#conf').classList.add('flash');
     toast(was?'Alterações salvas.':'Abastecimento de '+r.placa+' salvo.',was?null:async()=>{await S.db.doc('abastecimentos/'+id).delete();toast('Lançamento desfeito.')});
     const p=$('#p_de').value,a=$('#p_ate').value;if((p&&r.data<p)||(a&&r.data>a))toast('Salvo. A data está fora do período exibido no painel.')
